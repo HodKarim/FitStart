@@ -1,0 +1,275 @@
+\documentclass[11pt, letterpaper]{article}
+
+% ─── Packages ───────────────────────────────────────────────
+\usepackage[margin=0.85in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+% ─── Colors ─────────────────────────────────────────────────
+\definecolor{sjsublue}{RGB}{0, 85, 165}
+\definecolor{sjsugold}{RGB}{232, 175, 48}
+\definecolor{sectiongray}{RGB}{60, 60, 60}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{socialgreen}{RGB}{39, 145, 101}
+
+% ─── Hyperlink setup ────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=sjsublue,
+    urlcolor=sjsublue,
+}
+
+% ─── Section formatting ────────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries\color{sjsublue}}
+  {\thesection.}{0.5em}{}
+  [\vspace{-0.5em}\textcolor{sjsugold}{\rule{\linewidth}{0.8pt}}]
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{sectiongray}}
+  {\thesubsection}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{0.9em}{0.3em}
+\titlespacing*{\subsection}{0pt}{0.6em}{0.15em}
+
+% ─── Header / Footer ───────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\textcolor{sjsublue}{\textbf{StartStrong}} --- Product Requirements Document}
+\fancyhead[R]{\small\textcolor{gray}{CS 161 | SJSU}}
+\fancyfoot[C]{\small\thepage}
+
+% ─── Document ──────────────────────────────────────────────
+\begin{document}
+
+% ─── Title Block ───────────────────────────────────────────
+\begin{center}
+    {\LARGE\bfseries\textcolor{sjsublue}{Product Requirements Document}}\\[0.1em]
+    {\Large\textcolor{sectiongray}{StartStrong --- A Fitness Onboarding Platform for Beginners}}\\[0.2em]
+    {\small Team 8 \;|\; Aldridge Fonseca, Hodo Abdulkarim \;|\; CS 161, Spring 2026 \;|\; San Jos\'{e} State University}
+\end{center}
+\vspace{-0.5em}
+\noindent\textcolor{sjsugold}{\rule{\linewidth}{1.2pt}}
+\vspace{-0.1em}
+
+% ═══════════════════════════════════════════════════════════
+\section{Objective \& Context}
+% ═══════════════════════════════════════════════════════════
+
+StartStrong is a web application that helps beginners start a fitness routine. Most fitness platforms serve intermediate or advanced users, leaving beginners without guidance. StartStrong fills that gap by generating a plan based on the user's weight, activity level, and goals, and providing a dashboard to track progress. Additionally, because beginners often benefit from visual learning, StartStrong includes a 3D exercise visualization that highlights targeted muscle groups to reduce confusion and improve understanding.
+
+% ═══════════════════════════════════════════════════════════
+\section{Target Persona}
+% ═══════════════════════════════════════════════════════════
+
+\subsection*{Primary --- ``The Fitness Beginner''}
+\begin{itemize}[nosep, leftmargin=1.5em]
+    \item \textbf{Demographics:} College students and young adults, ages 18--30.
+    \item \textbf{Behavior:} Sedentary to mildly active. They want to get healthier but do not know where to start.
+    \item \textbf{Pain Points:} Existing tools are too complex. They struggle with consistency. They have no guidance for their level.
+    \item \textbf{Needs:} A tool that gives them a daily plan and shows their progress. It should not require fitness knowledge.
+\end{itemize}
+
+\subsection*{Secondary --- ``The Administrator''}
+\begin{itemize}[nosep, leftmargin=1.5em]
+    \item \textbf{Behavior:} Monitors user activity and engagement.
+    \item \textbf{Needs:} A dashboard that shows active users and signup counts.
+\end{itemize}
+
+% ═══════════════════════════════════════════════════════════
+\section{Features \& Functional Requirements}
+% ═══════════════════════════════════════════════════════════
+
+Features use two tiers: \textbf{Must-Have} (required for MVP) and \textbf{Should-Have} (included if time permits).
+
+\subsection{Must-Have (Core)}
+
+\textbf{3.1.1\quad User Authentication \& Onboarding}\\
+Users sign up with an email and password, then fill out a form with their weight, height, activity level, and goal weight. The system uses this data to generate their fitness plan.
+
+\textbf{3.1.2\quad Exercise Visualization (3D Muscle Model)}\\
+Users see a 3D human model where targeted muscle groups are highlighted when logging exercises. Visualization is read only.
+
+\textbf{3.1.3\quad Fitness Plan Generation}\\
+After onboarding, the system generates a fitness plan with daily exercises and calorie targets. Users receive weekly check-in prompts to report their progress, and plans adjust to match their level and goals.
+
+\textbf{3.1.4\quad Dashboard \& Progress Tracking}\\
+The dashboard is the main page of the site. It shows the current plan day, calorie log, goal progress, and check-in results. Users log daily activity and track their progress here.
+
+\textbf{3.1.5\quad Account Management}\\
+Users can edit their profile, update their goals, and change their password. If they update key preferences, the system adjusts the remaining plan.
+
+\textbf{3.1.6\quad Accountability Partners}\\
+Users can pair up with another user as an accountability partner. Partners see each other's streaks and weekly check-in summaries, and can send nudge reminders to encourage consistency.
+
+\textbf{3.1.7\quad Data Visualization}\\
+Users see charts for their weight trend, calorie history, and activity streaks over time. The admin analytics page shows cohort progress, signup trends, and drop-off funnels.
+
+\subsection{Should-Have}
+
+\textbf{3.2.1\quad Notification Module}\\
+The site sends on-page reminders when a user has not logged calories or completed plan items for the day. Messages are short and encourage consistency.
+
+\textbf{3.2.2\quad Admin Analytics Page}\\
+Admins get a page that shows daily active users, signups over time, and plan completion rates. This helps track engagement and spot where users drop off.
+
+\subsection{Out of Scope (Deferred)}
+
+\begin{itemize}[nosep, leftmargin=1.5em]
+    \item \textbf{AI Chatbot:} A fitness and nutrition advisor. Deferred until core features are stable.
+    \item \textbf{Third-party integrations:} Fitbit, Apple Watch, Google Fit.
+    \item \textbf{Mobile native app} and \textbf{payment/subscription} features.
+\end{itemize}
+
+% ═══════════════════════════════════════════════════════════
+\section{User Flow}
+% ═══════════════════════════════════════════════════════════
+
+\begin{enumerate}[nosep, leftmargin=1.5em]
+    \item \textbf{New User:} Sign Up $\rightarrow$ Fill Preferences $\rightarrow$ Get Fitness Plan $\rightarrow$ Dashboard.
+    \item \textbf{Returning User:} Log In $\rightarrow$ Dashboard $\rightarrow$ Log Calories / Complete Items $\rightarrow$ View Charts.
+    \item \textbf{Partner Flow:} Invite Partner $\rightarrow$ View Partner Streak $\rightarrow$ Send Nudge.
+    \item \textbf{Weekly Cycle:} Check-In Prompt $\rightarrow$ Report Progress $\rightarrow$ See Updated Stats.
+    \item \textbf{Admin:} Log In $\rightarrow$ Analytics Page $\rightarrow$ View Cohort Data, Signups, Drop-off Funnels.
+\end{enumerate}
+
+\vspace{0.4em}
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.3cm and 0.35cm,
+    every node/.style={font=\scriptsize},
+    onb/.style={rectangle, rounded corners=3pt, draw=sjsublue, fill=sjsublue!10,
+        minimum width=1.3cm, minimum height=0.5cm, align=center, line width=0.4pt},
+    daily/.style={rectangle, rounded corners=3pt, draw=sjsugold!80!black, fill=sjsugold!8,
+        minimum width=1.3cm, minimum height=0.5cm, align=center, line width=0.4pt},
+    social/.style={rectangle, rounded corners=3pt, draw=socialgreen, fill=socialgreen!8,
+        minimum width=1.3cm, minimum height=0.5cm, align=center, line width=0.4pt},
+    endpt/.style={rectangle, rounded corners=8pt, draw=sectiongray, fill=sectiongray!8,
+        minimum width=1.3cm, minimum height=0.5cm, align=center, line width=0.5pt,
+        font=\scriptsize\bfseries},
+    arr/.style={-{Stealth[length=1.8mm]}, semithick, color=sectiongray!80},
+    sarr/.style={-{Stealth[length=1.8mm]}, semithick, dashed, color=socialgreen!60!black},
+]
+    % ── Main horizontal flow ──
+    \node[endpt] (signup) {Sign Up};
+    \node[onb, right=of signup] (prefs) {Preferences};
+    \node[onb, right=of prefs] (gen) {Generate\\Plan};
+    \node[daily, right=of gen] (dash) {Dashboard};
+    \node[daily, right=of dash] (log) {Log\\Activity};
+    \node[daily, right=of log] (charts) {View\\Charts};
+    \node[daily, right=of charts] (checkin) {Weekly\\Check-In};
+    \node[endpt, right=of checkin] (done) {Plan\\Complete};
+
+    % ── Social branch (below Dashboard) ──
+    \node[social, below=0.8cm of dash] (partner) {Pair\\Partner};
+    \node[social, right=of partner] (streak) {View\\Streaks};
+    \node[social, right=of streak] (nudge) {Send\\Nudge};
+
+    % ── Main flow arrows ──
+    \draw[arr] (signup) -- (prefs);
+    \draw[arr] (prefs) -- (gen);
+    \draw[arr] (gen) -- (dash);
+    \draw[arr] (dash) -- (log);
+    \draw[arr] (log) -- (charts);
+    \draw[arr] (charts) -- (checkin);
+    \draw[arr] (checkin) -- (done);
+
+    % ── Loop: Check-In back to Dashboard ──
+    \draw[arr, rounded corners=4pt] (checkin.north) -- ++(0,0.65)
+        -| node[pos=0.25, above, font=\tiny, color=sectiongray] {repeat weekly} (dash.north);
+
+    % ── Social branch arrows ──
+    \draw[sarr] (dash.south) -- (partner);
+    \draw[sarr] (partner) -- (streak);
+    \draw[sarr] (streak) -- (nudge);
+
+    % ── Background phase groups ──
+    \begin{scope}[on background layer]
+        \node[fit=(signup)(prefs)(gen), fill=sjsublue!4, draw=sjsublue!20,
+            rounded corners=5pt, inner sep=6pt,
+            label={[font=\tiny\bfseries, color=sjsublue]above:ONBOARDING}] {};
+        \node[fit=(dash)(log)(charts)(checkin), fill=sjsugold!3, draw=sjsugold!20,
+            rounded corners=5pt, inner sep=6pt,
+            label={[font=\tiny\bfseries, color=sjsugold!80!black]above:DAILY CYCLE}] {};
+        \node[fit=(partner)(streak)(nudge), fill=socialgreen!4, draw=socialgreen!20,
+            rounded corners=5pt, inner sep=6pt,
+            label={[font=\tiny\bfseries, color=socialgreen!80!black]below:ACCOUNTABILITY}] {};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-0.3em}
+\begin{center}\small\textit{Figure 1: User flow across onboarding, daily use, and accountability features.}\end{center}
+
+% ═══════════════════════════════════════════════════════════
+\section{Success Metrics / KPIs}
+% ═══════════════════════════════════════════════════════════
+
+\begin{tabularx}{\linewidth}{@{} l X @{}}
+    \toprule
+    \textbf{Metric} & \textbf{Target} \\
+    \midrule
+    Feature Completion     & All six must-have features are implemented and functional by the final demo \\
+    End-to-End Flow        & A new user can sign up, receive a plan, log activity, and view charts without errors \\
+    Partner Pairing        & Two users can link accounts, view each other's streaks, and send nudge reminders \\
+    Code Quality           & Codebase passes linting, includes unit tests for core routes, and is documented in a README \\
+    Demo Readiness         & The project runs locally and can be presented live during the final class demo \\
+    \bottomrule
+\end{tabularx}
+
+% ═══════════════════════════════════════════════════════════
+\section{Non-Functional Requirements}
+% ═══════════════════════════════════════════════════════════
+
+\begin{itemize}[nosep, leftmargin=1.5em]
+    \item \textbf{Security:} Passwords are hashed with bcrypt. Sessions use JWT. All API routes require authentication.
+    \item \textbf{Performance:} Pages load within 2 seconds under normal use.
+    \item \textbf{Responsiveness:} The site works on desktop and mobile browsers.
+    \item \textbf{Data Persistence:} User data and progress are stored in MongoDB or PostgreSQL.
+\end{itemize}
+
+% ═══════════════════════════════════════════════════════════
+\section{Scope \& Constraints}
+% ═══════════════════════════════════════════════════════════
+
+\begin{tabularx}{\linewidth}{@{} l X @{}}
+    \toprule
+    \textbf{In Scope} & React front end, Node/Express back end, MongoDB or PostgreSQL. Core features: auth, plan generation, dashboard, account management. Should-have features if time allows. \\
+    \midrule
+    \textbf{Out of Scope} & Native mobile app, AI chatbot, device integrations, payments. \\
+    \midrule
+    \textbf{Constraints} & One-semester timeline. Two-person team. No paid API budget. Plans are template-based, not medically reviewed. Larger initial load time for 3D assets. \\
+    \bottomrule
+\end{tabularx}
+
+% ═══════════════════════════════════════════════════════════
+\section{Risks \& Dependencies}
+% ═══════════════════════════════════════════════════════════
+
+\begin{tabularx}{\linewidth}{@{} l l X @{}}
+    \toprule
+    \textbf{Risk} & \textbf{Impact} & \textbf{Mitigation} \\
+    \midrule
+    Learning curve with new frameworks & High & Follow official tutorials early; build small prototypes before integrating \\ WebGL build size or performance issues & High & Limit model complexity; Fallback to text-based muscle list if needed \\
+    Team scheduling conflicts & High & Set weekly sync meetings; split tasks clearly; use Git branches \\
+    Scope creep from deferred features & Medium & Lock the feature list after the PRD is approved; track work in a backlog \\
+    Integration issues between front and back end & Medium & Define API contracts early; test endpoints with Postman before connecting the UI \\
+    Limited fitness domain knowledge & Low & Use publicly available exercise templates; add a health disclaimer \\
+    \bottomrule
+\end{tabularx}
+
+\vspace{0.6em}
+\noindent\textbf{Key Dependencies:} Node.js, Express, React, MongoDB or PostgreSQL, bcrypt, jsonwebtoken, a charting library (e.g., Chart.js or Recharts).
+
+
+\end{document}
