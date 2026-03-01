@@ -15,9 +15,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   const today = new Date().toISOString().split("T")[0];
-
-  // Determine which day of the week to show from the plan
-  const dayIndex = new Date().getDay(); // 0=Sun, 1=Mon...
+  const dayIndex = new Date().getDay();
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const todayName = dayNames[dayIndex];
 
@@ -46,7 +44,6 @@ function Dashboard() {
     }
   };
 
-  // Get today's exercises from the plan (week 1 for now)
   const getTodayExercises = () => {
     if (!plan?.weeks?.length) return [];
     const week = plan.weeks[0];
@@ -55,11 +52,14 @@ function Dashboard() {
   };
 
   const todayExercises = getTodayExercises();
+  const completedCount = todayExercises.filter((ex) =>
+    todayLog?.exercisesCompleted?.find((e) => e.name === ex.name)?.completed
+  ).length;
+  const exerciseProgress = todayExercises.length > 0 ? Math.round((completedCount / todayExercises.length) * 100) : 0;
 
   const handleToggleExercise = async (exerciseName) => {
     const currentCompleted = todayLog?.exercisesCompleted || [];
     const exists = currentCompleted.find((e) => e.name === exerciseName);
-
     let updated;
     if (exists) {
       updated = currentCompleted.map((e) =>
@@ -68,12 +68,8 @@ function Dashboard() {
     } else {
       updated = [...currentCompleted, { name: exerciseName, completed: true }];
     }
-
     try {
-      const res = await api.post("/log", {
-        date: today,
-        exercisesCompleted: updated,
-      });
+      const res = await api.post("/log", { date: today, exercisesCompleted: updated });
       setTodayLog(res.data);
     } catch (err) {
       console.error("Toggle error:", err);
@@ -84,10 +80,7 @@ function Dashboard() {
     if (!calorieInput) return;
     try {
       const current = todayLog?.caloriesConsumed || 0;
-      const res = await api.post("/log", {
-        date: today,
-        caloriesConsumed: current + Number(calorieInput),
-      });
+      const res = await api.post("/log", { date: today, caloriesConsumed: current + Number(calorieInput) });
       setTodayLog(res.data);
       setCalorieInput("");
     } catch (err) {
@@ -99,112 +92,163 @@ function Dashboard() {
     return todayLog?.exercisesCompleted?.find((e) => e.name === name)?.completed || false;
   };
 
+  const caloriePercent = plan ? Math.min(100, ((todayLog?.caloriesConsumed || 0) / plan.dailyCalorieTarget) * 100) : 0;
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary-200 border-t-primary-500"></div>
       </div>
     );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">
-          Welcome back, {user?.name?.split(" ")[0]}
-        </h1>
-        <p className="text-gray-500 mt-1">{todayName}, {new Date().toLocaleDateString()}</p>
+      {/* Header with greeting */}
+      <div className="flex items-start justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">
+            Welcome back, <span className="text-primary-500">{user?.name?.split(" ")[0]}</span>
+          </h1>
+          <p className="text-gray-500 mt-1 flex items-center gap-2">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            {todayName}, {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+          </p>
+        </div>
+        {plan && (
+          <div className="hidden sm:flex items-center gap-2 bg-primary-50 border border-primary-100 rounded-full px-4 py-2">
+            <div className="w-2 h-2 rounded-full bg-gold-500 animate-pulse"></div>
+            <span className="text-sm font-medium text-primary-700">{plan.planName}</span>
+          </div>
+        )}
       </div>
 
       {/* Overview Cards */}
       {overview && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <p className="text-sm text-gray-500">Current Streak</p>
-            <p className="text-3xl font-bold text-primary-600 mt-1">{overview.streak} days</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="card p-5 border-l-4 border-l-gold-500">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gold-50 flex items-center justify-center">
+                <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" /><path strokeLinecap="round" strokeLinejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" /></svg>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Streak</p>
+                <p className="text-2xl font-bold text-gray-900">{overview.streak}<span className="text-sm font-medium text-gray-400 ml-1">days</span></p>
+              </div>
+            </div>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <p className="text-sm text-gray-500">Current Weight</p>
-            <p className="text-3xl font-bold text-gray-800 mt-1">{overview.currentWeight} lbs</p>
+          <div className="card p-5 border-l-4 border-l-primary-500">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center">
+                <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Weight</p>
+                <p className="text-2xl font-bold text-gray-900">{overview.currentWeight}<span className="text-sm font-medium text-gray-400 ml-1">lbs</span></p>
+              </div>
+            </div>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <p className="text-sm text-gray-500">Goal Weight</p>
-            <p className="text-3xl font-bold text-gray-800 mt-1">{overview.goalWeight} lbs</p>
+          <div className="card p-5 border-l-4 border-l-primary-300">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                <svg className="w-5 h-5 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Goal</p>
+                <p className="text-2xl font-bold text-gray-900">{overview.goalWeight}<span className="text-sm font-medium text-gray-400 ml-1">lbs</span></p>
+              </div>
+            </div>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <p className="text-sm text-gray-500">Progress</p>
-            <p className="text-3xl font-bold text-green-600 mt-1">{overview.progressPercent}%</p>
+          <div className="card p-5 border-l-4 border-l-green-500">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
+                <svg className="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</p>
+                <p className="text-2xl font-bold text-green-600">{overview.progressPercent}<span className="text-sm font-medium text-gray-400 ml-1">%</span></p>
+              </div>
+            </div>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Today's Exercises */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-800">Today's Exercises</h2>
-            {plan && (
-              <span className="text-xs bg-primary-50 text-primary-700 px-3 py-1 rounded-full font-medium">
-                {plan.planName}
-              </span>
+        <div className="lg:col-span-2 card p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Today's Workout</h2>
+              <p className="text-sm text-gray-500 mt-0.5">{completedCount} of {todayExercises.length} exercises completed</p>
+            </div>
+            {todayExercises.length > 0 && (
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 relative">
+                  <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
+                    <path d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e5e7eb" strokeWidth="3" />
+                    <path d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#0055A2" strokeWidth="3" strokeDasharray={`${exerciseProgress}, 100`} strokeLinecap="round" />
+                  </svg>
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-primary-600">{exerciseProgress}%</span>
+                </div>
+              </div>
             )}
           </div>
 
           {!plan ? (
-            <p className="text-gray-400 text-sm">No active plan. Go to settings to generate one.</p>
+            <div className="text-center py-12">
+              <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+              </div>
+              <p className="text-gray-500 font-medium">No active plan</p>
+              <p className="text-gray-400 text-sm mt-1">Go to Settings to generate a fitness plan</p>
+            </div>
           ) : todayExercises.length === 0 ? (
-            <p className="text-gray-400 text-sm">Rest day! No exercises scheduled.</p>
+            <div className="text-center py-12">
+              <div className="w-16 h-16 bg-gold-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+              </div>
+              <p className="text-gray-700 font-semibold">Rest Day</p>
+              <p className="text-gray-400 text-sm mt-1">Take it easy — you've earned it, Spartan!</p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {todayExercises.map((ex, i) => (
                 <div
                   key={i}
                   onClick={() => setSelectedExercise(ex)}
-                  className={`flex items-center gap-4 p-4 rounded-lg border cursor-pointer transition ${
+                  className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 group ${
                     selectedExercise?.name === ex.name
-                      ? "border-primary-300 bg-primary-50"
-                      : "border-gray-100 hover:border-gray-200"
+                      ? "border-primary-400 bg-primary-50 shadow-sm"
+                      : isExerciseCompleted(ex.name)
+                      ? "border-green-100 bg-green-50/50"
+                      : "border-gray-100 hover:border-primary-200 hover:bg-gray-50"
                   }`}
                 >
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleToggleExercise(ex.name);
-                    }}
-                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition ${
+                    onClick={(e) => { e.stopPropagation(); handleToggleExercise(ex.name); }}
+                    className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all duration-200 flex-shrink-0 ${
                       isExerciseCompleted(ex.name)
-                        ? "bg-green-500 border-green-500 text-white"
-                        : "border-gray-300"
+                        ? "bg-green-500 border-green-500 text-white shadow-sm"
+                        : "border-gray-300 group-hover:border-primary-400"
                     }`}
                   >
                     {isExerciseCompleted(ex.name) && (
-                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path
-                          fillRule="evenodd"
-                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
+                      <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
                     )}
                   </button>
-                  <div className="flex-1">
-                    <p
-                      className={`font-medium ${
-                        isExerciseCompleted(ex.name) ? "line-through text-gray-400" : "text-gray-800"
-                      }`}
-                    >
+                  <div className="flex-1 min-w-0">
+                    <p className={`font-semibold ${isExerciseCompleted(ex.name) ? "line-through text-gray-400" : "text-gray-900"}`}>
                       {ex.name}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {ex.sets && ex.reps && `${ex.sets} x ${ex.reps}`}
-                      {ex.sets && !ex.reps && ex.duration && `${ex.sets} x ${ex.duration}`}
+                      {ex.sets && ex.reps && `${ex.sets} sets x ${ex.reps} reps`}
+                      {ex.sets && !ex.reps && ex.duration && `${ex.sets} sets x ${ex.duration}`}
                       {!ex.sets && ex.duration && ex.duration}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {ex.muscleGroups?.map((mg) => (
-                      <span key={mg} className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                      <span key={mg} className="text-xs bg-primary-100 text-primary-700 px-2.5 py-0.5 rounded-full font-medium">
                         {mg}
                       </span>
                     ))}
@@ -218,42 +262,41 @@ function Dashboard() {
         {/* Right Column */}
         <div className="space-y-6">
           {/* Calorie Logger */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Calorie Log</h2>
-            <div className="text-center mb-4">
-              <p className="text-4xl font-bold text-gray-800">
-                {todayLog?.caloriesConsumed || 0}
-              </p>
-              <p className="text-sm text-gray-500">
-                of {plan?.dailyCalorieTarget || "—"} kcal target
-              </p>
-              {plan && (
-                <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
-                  <div
-                    className="bg-primary-500 h-2 rounded-full transition-all"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        ((todayLog?.caloriesConsumed || 0) / plan.dailyCalorieTarget) * 100
-                      )}%`,
-                    }}
-                  ></div>
-                </div>
-              )}
+          <div className="card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-gray-900">Calories</h2>
+              <div className="w-8 h-8 rounded-lg bg-gold-50 flex items-center justify-center">
+                <svg className="w-4 h-4 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" /></svg>
+              </div>
             </div>
+
+            <div className="text-center mb-5">
+              <div className="relative w-28 h-28 mx-auto mb-3">
+                <svg className="w-28 h-28 -rotate-90" viewBox="0 0 36 36">
+                  <path d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f3f4f6" strokeWidth="3" />
+                  <path d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={caloriePercent > 100 ? "#ef4444" : "#E5A823"} strokeWidth="3" strokeDasharray={`${Math.min(caloriePercent, 100)}, 100`} strokeLinecap="round" />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-2xl font-bold text-gray-900">{todayLog?.caloriesConsumed || 0}</span>
+                  <span className="text-xs text-gray-400">kcal</span>
+                </div>
+              </div>
+              <p className="text-sm text-gray-500">
+                Target: <span className="font-semibold text-gray-700">{plan?.dailyCalorieTarget || "—"}</span> kcal
+              </p>
+            </div>
+
             <div className="flex gap-2">
               <input
                 type="number"
                 value={calorieInput}
                 onChange={(e) => setCalorieInput(e.target.value)}
                 placeholder="Add calories"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
+                className="input-field text-sm"
+                onKeyDown={(e) => e.key === "Enter" && handleLogCalories()}
               />
-              <button
-                onClick={handleLogCalories}
-                className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition"
-              >
-                Add
+              <button onClick={handleLogCalories} className="btn-primary px-4 py-2 text-sm">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
               </button>
             </div>
           </div>

@@ -1,23 +1,31 @@
 function MuscleModelSlot({ muscleGroups = [] }) {
   return (
-    <div className="bg-gray-100 rounded-xl border-2 border-dashed border-gray-300 p-6 text-center">
-      <div className="text-gray-400 text-4xl mb-3">&#x1F9CD;</div>
-      <h3 className="text-sm font-semibold text-gray-500 mb-2">3D Muscle Model</h3>
-      {muscleGroups.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5 justify-center">
-          {muscleGroups.map((mg) => (
-            <span
-              key={mg}
-              className="px-2 py-0.5 bg-primary-100 text-primary-700 rounded-full text-xs font-medium"
-            >
-              {mg}
-            </span>
-          ))}
+    <div className="card p-6 border-2 border-dashed border-primary-200 bg-gradient-to-br from-primary-50/50 to-gold-50/30">
+      <div className="text-center">
+        <div className="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+          <svg className="w-7 h-7 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
         </div>
-      ) : (
-        <p className="text-xs text-gray-400">Select an exercise to see targeted muscles</p>
-      )}
-      <p className="text-xs text-gray-400 mt-3 italic">Track 3 integration slot</p>
+        <h3 className="text-sm font-bold text-primary-800 mb-1">3D Muscle Model</h3>
+        {muscleGroups.length > 0 ? (
+          <>
+            <p className="text-xs text-gray-500 mb-3">Targeted muscle groups</p>
+            <div className="flex flex-wrap gap-1.5 justify-center">
+              {muscleGroups.map((mg) => (
+                <span key={mg} className="px-3 py-1 bg-primary-500 text-white rounded-full text-xs font-semibold shadow-sm">
+                  {mg}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="text-xs text-gray-400">Select an exercise to see targeted muscles</p>
+        )}
+        <div className="mt-4 pt-3 border-t border-primary-100">
+          <p className="text-xs text-primary-400 font-medium">Track 3 &middot; Hodo's Module</p>
+        </div>
+      </div>
     </div>
   );
 }
