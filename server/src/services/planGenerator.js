@@ -1,4 +1,4 @@
-// Exercise library — each exercise has muscle groups for Track 3 integration
+// Exercise library — each exercise includes targeted muscle groups
 const EXERCISE_LIBRARY = [
   { name: "Walking", duration: "30 min", sets: null, reps: null, muscleGroups: ["legs", "cardio"] },
   { name: "Jogging", duration: "20 min", sets: null, reps: null, muscleGroups: ["legs", "cardio"] },

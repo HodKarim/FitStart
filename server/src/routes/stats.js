@@ -115,4 +115,71 @@ router.get("/streaks", auth, async (req, res) => {
   }
 });
 
+// GET /api/stats/muscles — muscle group distribution from active plan
+router.get("/muscles", auth, async (req, res) => {
+  try {
+    const plan = await FitnessPlan.findOne({ userId: req.userId, status: "active" });
+    if (!plan) return res.json([]);
+
+    const counts = {};
+    for (const week of plan.weeks) {
+      for (const day of week.days) {
+        for (const ex of day.exercises) {
+          for (const mg of ex.muscleGroups || []) {
+            counts[mg] = (counts[mg] || 0) + 1;
+          }
+        }
+      }
+    }
+
+    const data = Object.entries(counts)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+
+    res.json(data);
+  } catch (err) {
+    console.error("Muscle stats error:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/stats/weekly-summary — per-week exercise completion rate + avg calories
+router.get("/weekly-summary", auth, async (req, res) => {
+  try {
+    const logs = await DailyLog.find({ userId: req.userId }).sort({ date: 1 });
+    if (!logs.length) return res.json([]);
+
+    // Group logs by ISO week
+    const weeks = {};
+    for (const log of logs) {
+      const d = new Date(log.date);
+      // Week label = start-of-week date (Monday)
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(d);
+      monday.setDate(diff);
+      const weekKey = monday.toISOString().split("T")[0];
+
+      if (!weeks[weekKey]) weeks[weekKey] = { calories: [], completed: 0, total: 0 };
+      weeks[weekKey].calories.push(log.caloriesConsumed || 0);
+      for (const ex of log.exercisesCompleted) {
+        weeks[weekKey].total++;
+        if (ex.completed) weeks[weekKey].completed++;
+      }
+    }
+
+    const data = Object.entries(weeks).map(([week, v]) => ({
+      week,
+      avgCalories: Math.round(v.calories.reduce((a, b) => a + b, 0) / v.calories.length),
+      completionRate: v.total > 0 ? Math.round((v.completed / v.total) * 100) : 0,
+      daysLogged: v.calories.length,
+    }));
+
+    res.json(data);
+  } catch (err) {
+    console.error("Weekly summary error:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 module.exports = router;

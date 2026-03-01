@@ -5,11 +5,17 @@ import {
   Line,
   BarChart,
   Bar,
+  AreaChart,
+  Area,
+  PieChart,
+  Pie,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Legend,
 } from "recharts";
 
 const CustomTooltip = ({ active, payload, label }) => {
@@ -24,10 +30,14 @@ const CustomTooltip = ({ active, payload, label }) => {
   );
 };
 
+const PIE_COLORS = ["#0055A2", "#E5A823", "#004a8c", "#c9921d", "#2677c7", "#f0c04a", "#003d73", "#faeabb", "#80b3e6", "#f5d47a"];
+
 function Stats() {
   const [weightData, setWeightData] = useState([]);
   const [calorieData, setCalorieData] = useState([]);
   const [streakData, setStreakData] = useState([]);
+  const [weeklyData, setWeeklyData] = useState([]);
+  const [muscleData, setMuscleData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -36,14 +46,18 @@ function Stats() {
 
   const fetchStats = async () => {
     try {
-      const [weightRes, calorieRes, streakRes] = await Promise.all([
+      const [weightRes, calorieRes, streakRes, weeklyRes, muscleRes] = await Promise.all([
         api.get("/stats/weight").catch(() => ({ data: [] })),
         api.get("/stats/calories").catch(() => ({ data: [] })),
         api.get("/stats/streaks").catch(() => ({ data: [] })),
+        api.get("/stats/weekly-summary").catch(() => ({ data: [] })),
+        api.get("/stats/muscles").catch(() => ({ data: [] })),
       ]);
       setWeightData(weightRes.data);
       setCalorieData(calorieRes.data);
       setStreakData(streakRes.data);
+      setWeeklyData(weeklyRes.data);
+      setMuscleData(muscleRes.data);
     } catch (err) {
       console.error("Stats fetch error:", err);
     } finally {
@@ -139,6 +153,68 @@ function Stats() {
           )}
         </div>
 
+        {/* Weekly Performance */}
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Weekly Performance</h2>
+              <p className="text-xs text-gray-500">Exercise completion rate per week</p>
+            </div>
+          </div>
+          {weeklyData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={weeklyData}>
+                <defs>
+                  <linearGradient id="gradCompletion" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0055A2" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#0055A2" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <XAxis dataKey="week" tick={{ fontSize: 10, fill: "#6b7280" }} axisLine={false} tickLine={false} tickFormatter={(w) => `Wk ${w.slice(5)}`} />
+                <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} domain={[0, 100]} unit="%" />
+                <Tooltip content={<CustomTooltip />} />
+                <Area type="monotone" dataKey="completionRate" stroke="#0055A2" strokeWidth={2.5} fill="url(#gradCompletion)" name="Completion %" />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : (
+            <EmptyState icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" title="No weekly data yet" subtitle="Complete a full week to see your performance trend" />
+          )}
+        </div>
+
+        {/* Muscle Group Distribution */}
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Muscle Group Focus</h2>
+              <p className="text-xs text-gray-500">How your plan targets different muscles</p>
+            </div>
+          </div>
+          {muscleData.length > 0 ? (
+            <div className="flex flex-col lg:flex-row items-center gap-4">
+              <ResponsiveContainer width="100%" height={280}>
+                <PieChart>
+                  <Pie data={muscleData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} innerRadius={50} paddingAngle={2}>
+                    {muscleData.map((_, i) => (
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }} />
+                  <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="text-xs text-gray-600">{value}</span>} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <EmptyState icon="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" title="No plan data" subtitle="Generate a fitness plan to see muscle distribution" />
+          )}
+        </div>
+
         {/* Activity Heatmap */}
         <div className="lg:col-span-2 card p-6">
           <div className="flex items-center gap-3 mb-5">
@@ -179,7 +255,7 @@ function Stats() {
               </div>
             </div>
           ) : (
-            <EmptyState icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" title="No activity data yet" subtitle="Complete exercises to build your streak, Spartan!" />
+            <EmptyState icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" title="No activity data yet" subtitle="Complete exercises to build your streak!" />
           )}
         </div>
       </div>

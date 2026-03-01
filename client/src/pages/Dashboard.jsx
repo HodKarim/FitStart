@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import MuscleModelSlot from "../components/MuscleModelSlot";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, Legend,
+} from "recharts";
 
 function Dashboard() {
   const { user } = useAuth();
@@ -12,6 +16,8 @@ function Dashboard() {
   const [overview, setOverview] = useState(null);
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [calorieInput, setCalorieInput] = useState("");
+  const [calorieHistory, setCalorieHistory] = useState([]);
+  const [muscleData, setMuscleData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const today = new Date().toISOString().split("T")[0];
@@ -29,14 +35,18 @@ function Dashboard() {
 
   const fetchAll = async () => {
     try {
-      const [planRes, logRes, overviewRes] = await Promise.all([
+      const [planRes, logRes, overviewRes, calRes, muscleRes] = await Promise.all([
         api.get("/plan/current").catch(() => null),
         api.get(`/log/${today}`).catch(() => null),
         api.get("/stats/overview").catch(() => null),
+        api.get("/stats/calories").catch(() => null),
+        api.get("/stats/muscles").catch(() => null),
       ]);
       if (planRes) setPlan(planRes.data);
       if (logRes) setTodayLog(logRes.data);
       if (overviewRes) setOverview(overviewRes.data);
+      if (calRes) setCalorieHistory(calRes.data?.slice(-7) || []);
+      if (muscleRes) setMuscleData(muscleRes.data?.slice(0, 8) || []);
     } catch (err) {
       console.error("Dashboard fetch error:", err);
     } finally {
@@ -301,8 +311,64 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* 3D Model Slot */}
+          {/* Targeted Muscles */}
           <MuscleModelSlot muscleGroups={selectedExercise?.muscleGroups || []} />
+        </div>
+      </div>
+
+      {/* Bottom Visualization Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        {/* Recent Calorie History */}
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-gold-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Recent Calories</h2>
+              <p className="text-xs text-gray-500">Last 7 days of intake</p>
+            </div>
+          </div>
+          {calorieHistory.length > 0 ? (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={calorieHistory}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#6b7280" }} axisLine={false} tickLine={false} tickFormatter={(d) => d.slice(5)} />
+                <YAxis tick={{ fontSize: 10, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#E5A823" }} />
+                <Bar dataKey="calories" fill="#E5A823" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-52 flex items-center justify-center text-gray-400 text-sm">No calorie data yet</div>
+          )}
+        </div>
+
+        {/* Muscle Group Distribution */}
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Muscle Focus</h2>
+              <p className="text-xs text-gray-500">Distribution across your plan</p>
+            </div>
+          </div>
+          {muscleData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie data={muscleData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} innerRadius={40} paddingAngle={2} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: 10 }}>
+                  {muscleData.map((_, i) => (
+                    <Cell key={i} fill={["#0055A2", "#E5A823", "#004a8c", "#c9921d", "#2677c7", "#f0c04a", "#003d73", "#faeabb"][i % 8]} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-52 flex items-center justify-center text-gray-400 text-sm">No plan data available</div>
+          )}
         </div>
       </div>
     </div>
