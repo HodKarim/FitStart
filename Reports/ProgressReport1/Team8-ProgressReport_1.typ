@@ -142,7 +142,7 @@
 
 #section-heading("2 · Completed Objectives")
 
-#text(size: 10pt, fill: rgb("#555555"))[The following objectives were completed during Week 5 (Sprint \#1).]
+#text(size: 10pt, fill: rgb("#555555"))[Here is what the team got done during Week 5 (Sprint \#1).]
 
 #v(0.4em)
 
@@ -240,11 +240,11 @@
 
 #{
   let meetings = (
-    ("Meeting 1", "In Person", "Selected the project topic. Discussed fitness app ideas and agreed on FitStart as the product concept."),
-    ("Meeting 2", "In Person", "Finalized the PRD. Reviewed the feature list, user flows, and success metrics for the document."),
-    ("Meeting 3", "Virtual", "Decided to add 3D muscle visualization. Explored WebGL options and planned how the model would integrate with the dashboard."),
-    ("Meeting 4", "Virtual", "Defined the three development tracks and divided the work. Assigned Track 1 (Auth + Dashboard + Data Visualization) to Aldridge, Track 2 (Fitness Plan Generation) to both Aldridge and Hodo, and Track 3 (3D Muscle Model) to Hodo."),
-    ("Meeting 5", "Virtual", "Discussed sprint progress and integration strategy. Reviewed how the 3D model would receive data from the backend via the muscleGroups prop."),
+    ("Meeting 1", "In Person", "We picked our project topic. Talked through a few fitness app ideas and landed on FitStart."),
+    ("Meeting 2", "In Person", "Wrapped up the PRD. Went over the feature list, user flows, and success metrics together."),
+    ("Meeting 3", "Virtual", "Decided to add a 3D muscle visualization feature. Looked into WebGL options and talked about how it would fit into the dashboard."),
+    ("Meeting 4", "Virtual", "Laid out the three development tracks and split up the work. Track 1 (Auth + Dashboard + Data Visualization) went to Aldridge, Track 2 (Fitness Plan Generation) is shared between Aldridge and Hodo, and Track 3 (3D Muscle Model) went to Hodo."),
+    ("Meeting 5", "Virtual", "Checked in on sprint progress and how to connect the 3D model. Went over how the model would get data from the backend through the muscleGroups prop."),
   )
 
   for (i, mtg) in meetings.enumerate() {
@@ -299,7 +299,7 @@
     )[#align(center + horizon)[#text(size: 11pt, weight: "bold", fill: white)[1]]],
     [
       #text(size: 10.5pt, weight: "bold")[3D Muscle Model Integration] \
-      #text(size: 9.5pt, fill: rgb("#555555"))[The team is still exploring how to integrate the 3D muscle group visualization into the React frontend. Identifying a WebGL-based library that renders reliably inside a React component remains an open challenge. Research into Three.js and React Three Fiber is ongoing, and the integration path has not been finalized yet.]
+      #text(size: 9.5pt, fill: rgb("#555555"))[We are still figuring out how to get the 3D muscle group visualization working inside the React frontend. Finding a WebGL library that works well as a React component has been tricky. We have been looking into Three.js and React Three Fiber but have not settled on an approach yet.]
     ],
   )
 ]
@@ -310,7 +310,7 @@
 
 #section-heading("6 · Next Sprint Goals")
 
-#text(size: 10pt, fill: rgb("#555555"))[Planned work for Sprint \#2.]
+#text(size: 10pt, fill: rgb("#555555"))[What we plan to work on next in Sprint \#2.]
 
 #v(0.3em)
 
@@ -352,7 +352,7 @@
 
 #section-heading("7 · Technical Architecture")
 
-#text(size: 10pt, fill: rgb("#555555"))[FitStart uses a three-tier architecture. All services are containerized with Docker Compose and communicate over an internal network.]
+#text(size: 10pt, fill: rgb("#555555"))[FitStart runs on a three-tier setup. Everything is containerized with Docker Compose and the containers talk to each other on a shared network.]
 
 #v(0.3em)
 
@@ -546,7 +546,7 @@
 ]
 
 #v(0.3em)
-#align(center)[#text(size: 8.5pt, fill: rgb("#999999"), style: "italic")[Figure 1 — All three containers are orchestrated by Docker Compose on a shared bridge network. The client proxies API calls to the server, which reads and writes to MongoDB.]]
+#align(center)[#text(size: 8.5pt, fill: rgb("#999999"), style: "italic")[Figure 1 — Here's how our system works: Docker Compose runs all three containers on a shared network. The client sends API calls to the server, which then reads from and writes to MongoDB.]]
 
 // ═══════════════════════════════════════════════════════════
 // 8. APPLICATION SCREENSHOTS
@@ -556,7 +556,7 @@
 
 #section-heading("8 · Application Screenshots")
 
-#text(size: 10pt, fill: rgb("#555555"))[Below are screenshots from the running application, showing key pages and features.]
+#text(size: 10pt, fill: rgb("#555555"))[Screenshots from the running app. Each one shows a different page or feature.]
 
 #v(0.5em)
 
