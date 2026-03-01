@@ -234,7 +234,7 @@
 
 #section-heading("4 · Scrum Meetings")
 
-#text(size: 10pt, fill: rgb("#555555"))[A total of *5 scrum meetings* have taken place so far — 3 in person and 2 virtual.]
+#text(size: 10pt, fill: rgb("#555555"))[A total of *5 scrum meetings* have taken place so far — 2 in person and 3 virtual.]
 
 #v(0.4em)
 
@@ -243,8 +243,8 @@
     ("Meeting 1", "In Person", "Selected the project topic. Discussed fitness app ideas and agreed on FitStart as the product concept."),
     ("Meeting 2", "In Person", "Finalized the PRD. Reviewed the feature list, user flows, and success metrics for the document."),
     ("Meeting 3", "Virtual", "Decided to add 3D muscle visualization. Explored WebGL options and planned how the model would integrate with the dashboard."),
-    ("Meeting 4", "Virtual", "Defined the three development tracks and divided the work. Assigned Track 1 (Auth + Dashboard) and Track 2 (Plan Generation) to Aldridge, Track 3 (3D Model) to Hodo."),
-    ("Meeting 5", "In Person", "Discussed sprint progress and integration strategy. Reviewed how the 3D model would receive data from the backend via the muscleGroups prop."),
+    ("Meeting 4", "Virtual", "Defined the three development tracks and divided the work. Assigned Track 1 (Auth + Dashboard + Data Visualization) to Aldridge, Track 2 (Fitness Plan Generation) to both Aldridge and Hodo, and Track 3 (3D Muscle Model) to Hodo."),
+    ("Meeting 5", "Virtual", "Discussed sprint progress and integration strategy. Reviewed how the 3D model would receive data from the backend via the muscleGroups prop."),
   )
 
   for (i, mtg) in meetings.enumerate() {
@@ -279,43 +279,30 @@
 
 #section-heading("5 · Roadblocks & Blocking Issues")
 
-#{
-  let blocks = (
-    ("Learning curve with new frameworks", "React, Express, and Docker were new to the team. Initial setup and understanding the ecosystem slowed early development."),
-    ("Coordinating team schedules", "Finding overlapping free time for in-person meetings was difficult due to different class schedules."),
-    ("3D muscle model integration", "Identifying a WebGL library that works well with React has been time-consuming. The integration path is still being explored."),
-    ("Docker environment differences", "Build behavior varied between team members' machines, causing inconsistent container startup and dependency issues."),
-    ("Responsive UI design", "Making the interface work across different screen sizes required more iteration than originally planned."),
-    ("API contract definition", "The data format between frontend and backend went through multiple revisions before both sides aligned."),
-    ("Mongoose schema design", "No prior experience with Mongoose led to schema restructuring after the initial attempt did not support nested plan data well."),
-    ("Limited fitness domain knowledge", "Creating realistic exercise routines and calorie targets required research, since neither team member has a fitness background."),
-    ("Time constraints from coursework", "Other classes and assignments reduced the number of hours available for the project each week."),
-    ("Scope creep", "The team kept wanting to add features beyond the MVP. This was addressed by locking the feature list after the PRD was finalized."),
-  )
-
-  for (i, blk) in blocks.enumerate() {
-    let (title, desc) = blk
+#block(
+  width: 100%,
+  inset: (x: 14pt, y: 12pt),
+  radius: 6pt,
+  fill: rgb("#fef2f2"),
+  stroke: 1pt + rgb("#fca5a5"),
+)[
+  #grid(
+    columns: (auto, 1fr),
+    gutter: 12pt,
+    align: (center, left),
     block(
-      width: 100%,
-      inset: (x: 12pt, y: 8pt),
-      radius: 5pt,
-      fill: if calc.rem(i, 2) == 0 { rgb("#fef2f2") } else { rgb("#fff7ed") },
-      stroke: 0.4pt + rgb("#fca5a5"),
-    )[
-      #grid(
-        columns: (auto, 1fr),
-        gutter: 10pt,
-        align: (center, left),
-        text(size: 10pt, weight: "bold", fill: rgb("#dc2626"))[#{i + 1}.],
-        [
-          #text(size: 10pt, weight: "bold")[#title] \\
-          #text(size: 9pt, fill: rgb("#555555"))[#desc]
-        ],
-      )
-    ]
-    v(2pt)
-  }
-}
+      width: 28pt,
+      height: 28pt,
+      radius: 14pt,
+      fill: rgb("#dc2626"),
+      inset: 0pt,
+    )[#align(center + horizon)[#text(size: 11pt, weight: "bold", fill: white)[1]]],
+    [
+      #text(size: 10.5pt, weight: "bold")[3D Muscle Model Integration] \
+      #text(size: 9.5pt, fill: rgb("#555555"))[The team is still exploring how to integrate the 3D muscle group visualization into the React frontend. Identifying a WebGL-based library that renders reliably inside a React component remains an open challenge. Research into Three.js and React Three Fiber is ongoing, and the integration path has not been finalized yet.]
+    ],
+  )
+]
 
 // ═══════════════════════════════════════════════════════════
 // 6. NEXT SPRINT
@@ -397,102 +384,160 @@
 
 #v(0.5em)
 
-// Architecture Diagram
+// ─── Architecture Diagram ─────────────────────────────────
+
+// Helper for a connection arrow with label
+#let arrow-down(label, color) = {
+  align(center)[
+    #block(width: 2pt, height: 10pt, fill: color)
+    #block(
+      inset: (x: 10pt, y: 3pt),
+      radius: 10pt,
+      fill: color.lighten(85%),
+      stroke: 0.6pt + color.lighten(40%),
+    )[#text(size: 7pt, weight: "bold", fill: color)[#label]]
+    #block(width: 2pt, height: 10pt, fill: color)
+  ]
+}
+
+// Helper for a tech pill
+#let tech-pill(name, color) = {
+  box(
+    inset: (x: 7pt, y: 4pt),
+    radius: 4pt,
+    fill: white,
+    stroke: 0.5pt + color.lighten(50%),
+  )[#text(size: 7.5pt, weight: "bold", fill: color)[#name]]
+}
+
 #align(center)[
   #block(
-    width: 95%,
-    inset: 16pt,
-    radius: 8pt,
-    fill: rgb("#f8f9fb"),
-    stroke: 0.6pt + rgb("#e0e2e6"),
+    width: 100%,
+    inset: (x: 16pt, y: 18pt),
+    radius: 10pt,
+    fill: gradient.linear(rgb("#f8f9fc"), rgb("#f0f2f8"), angle: 180deg),
+    stroke: 0.8pt + rgb("#d0d4de"),
   )[
     #align(center)[
-      #text(size: 8pt, fill: rgb("#999999"), weight: "bold", tracking: 1pt)[SYSTEM ARCHITECTURE]
-      #v(0.6em)
+      #text(size: 8pt, fill: rgb("#888888"), weight: "bold", tracking: 2pt)[SYSTEM ARCHITECTURE — DOCKER COMPOSE]
+      #v(0.8em)
 
-      // Browser
+      // ── User Layer ──
       #block(
-        width: 60%,
-        inset: 8pt,
-        radius: 6pt,
-        fill: rgb("#f0f0f0"),
-        stroke: 0.6pt + rgb("#cccccc"),
-      )[
-        #align(center)[#text(size: 9pt, fill: rgb("#666666"), weight: "bold")[Browser (User)]]
-      ]
-
-      #v(0.2em)
-      #text(size: 16pt, fill: rgb("#cccccc"))[▼]
-      #v(0.2em)
-
-      // Client container
-      #block(
-        width: 80%,
-        inset: 10pt,
-        radius: 6pt,
-        fill: sjsu-blue.lighten(93%),
-        stroke: 1pt + sjsu-blue.lighten(60%),
+        width: 50%,
+        inset: (x: 12pt, y: 8pt),
+        radius: 20pt,
+        fill: rgb("#f5f5f5"),
+        stroke: 1pt + rgb("#cccccc"),
       )[
         #align(center)[
-          #text(size: 8pt, fill: sjsu-blue, weight: "bold")[CLIENT CONTAINER · Port 5173]
-          #v(0.2em)
-          #grid(
-            columns: (1fr, 1fr, 1fr),
-            gutter: 6pt,
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 8pt)[React 18]]],
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 8pt)[TailwindCSS]]],
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 8pt)[Recharts]]],
-          )
+          #text(size: 14pt)[🌐]
+          #h(6pt)
+          #text(size: 9pt, weight: "bold", fill: rgb("#555555"))[Web Browser]
         ]
       ]
 
-      #v(0.2em)
-      #text(size: 10pt, fill: sjsu-gold, weight: "bold")[▼  REST API (JSON)  ▼]
-      #v(0.2em)
+      #arrow-down("HTTP :5173", rgb("#888888"))
 
-      // Server container
+      // ── Docker boundary ──
       #block(
-        width: 80%,
-        inset: 10pt,
-        radius: 6pt,
-        fill: sjsu-gold.lighten(90%),
-        stroke: 1pt + sjsu-gold.lighten(40%),
+        width: 100%,
+        inset: (x: 12pt, top: 10pt, bottom: 14pt),
+        radius: 10pt,
+        stroke: (paint: sjsu-blue.lighten(50%), thickness: 1.5pt, dash: "dashed"),
+        fill: sjsu-blue.lighten(97%),
       )[
-        #align(center)[
-          #text(size: 8pt, fill: rgb("#b8860b"), weight: "bold")[SERVER CONTAINER · Port 3000]
-          #v(0.2em)
+        #align(right)[#text(size: 7pt, fill: sjsu-blue.lighten(30%), weight: "bold")[docker-compose.yml]]
+        #v(-0.2em)
+
+        // ── Frontend Container ──
+        #block(
+          width: 100%,
+          inset: (x: 14pt, y: 10pt),
+          radius: 8pt,
+          fill: sjsu-blue.lighten(92%),
+          stroke: 1.2pt + sjsu-blue.lighten(50%),
+        )[
           #grid(
-            columns: (1fr, 1fr, 1fr),
-            gutter: 6pt,
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 8pt)[Express]]],
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 8pt)[JWT Auth]]],
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 8pt)[Mongoose]]],
+            columns: (auto, 1fr),
+            gutter: 12pt,
+            align: (center + horizon, left),
+            text(size: 18pt)[⚛],
+            [
+              #text(size: 8pt, fill: sjsu-blue, weight: "bold", tracking: 1pt)[CLIENT CONTAINER]
+              #h(6pt)
+              #box(inset: (x: 5pt, y: 2pt), radius: 8pt, fill: sjsu-blue.lighten(80%))[#text(size: 6.5pt, fill: sjsu-dark, weight: "bold")[:5173]]
+              #v(0.3em)
+              #tech-pill("React 18", sjsu-blue)
+              #h(4pt)
+              #tech-pill("Vite", sjsu-blue)
+              #h(4pt)
+              #tech-pill("TailwindCSS", sjsu-blue)
+              #h(4pt)
+              #tech-pill("Recharts", sjsu-blue)
+              #h(4pt)
+              #tech-pill("Axios", sjsu-blue)
+            ],
           )
         ]
-      ]
 
-      #v(0.2em)
-      #text(size: 10pt, fill: rgb("#16a34a"), weight: "bold")[▼  Mongoose ODM  ▼]
-      #v(0.2em)
+        #arrow-down("REST API · JSON", sjsu-gold)
 
-      // Database container
-      #block(
-        width: 80%,
-        inset: 10pt,
-        radius: 6pt,
-        fill: rgb("#f0fdf4"),
-        stroke: 1pt + rgb("#86efac"),
-      )[
-        #align(center)[
-          #text(size: 8pt, fill: rgb("#16a34a"), weight: "bold")[DATABASE CONTAINER · Port 27017]
-          #v(0.2em)
+        // ── Backend Container ──
+        #block(
+          width: 100%,
+          inset: (x: 14pt, y: 10pt),
+          radius: 8pt,
+          fill: sjsu-gold.lighten(90%),
+          stroke: 1.2pt + sjsu-gold.lighten(40%),
+        )[
           #grid(
-            columns: (1fr, 1fr, 1fr, 1fr),
-            gutter: 6pt,
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 7pt)[Users]]],
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 7pt)[Plans]]],
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 7pt)[DailyLogs]]],
-            block(inset: 4pt, radius: 4pt, fill: white, stroke: 0.4pt + rgb("#ddd"))[#align(center)[#text(size: 7pt)[CheckIns]]],
+            columns: (auto, 1fr),
+            gutter: 12pt,
+            align: (center + horizon, left),
+            text(size: 18pt)[🖥],
+            [
+              #text(size: 8pt, fill: rgb("#b8860b"), weight: "bold", tracking: 1pt)[SERVER CONTAINER]
+              #h(6pt)
+              #box(inset: (x: 5pt, y: 2pt), radius: 8pt, fill: sjsu-gold.lighten(75%))[#text(size: 6.5pt, fill: rgb("#7a5a00"), weight: "bold")[:3000]]
+              #v(0.3em)
+              #tech-pill("Express", rgb("#b8860b"))
+              #h(4pt)
+              #tech-pill("JWT Auth", rgb("#b8860b"))
+              #h(4pt)
+              #tech-pill("bcrypt", rgb("#b8860b"))
+              #h(4pt)
+              #tech-pill("Mongoose", rgb("#b8860b"))
+              #v(0.3em)
+              #text(size: 7.5pt, fill: rgb("#999999"))[Routes: #text(fill: rgb("#666"))[/auth · /plan · /log · /stats · /users · /exercises]]
+            ],
+          )
+        ]
+
+        #arrow-down("Mongoose ODM", rgb("#16a34a"))
+
+        // ── Database Container ──
+        #block(
+          width: 100%,
+          inset: (x: 14pt, y: 10pt),
+          radius: 8pt,
+          fill: rgb("#f0fdf4"),
+          stroke: 1.2pt + rgb("#86efac"),
+        )[
+          #grid(
+            columns: (auto, 1fr),
+            gutter: 12pt,
+            align: (center + horizon, left),
+            text(size: 18pt)[🗄],
+            [
+              #text(size: 8pt, fill: rgb("#16a34a"), weight: "bold", tracking: 1pt)[DATABASE CONTAINER]
+              #h(6pt)
+              #box(inset: (x: 5pt, y: 2pt), radius: 8pt, fill: rgb("#dcfce7"))[#text(size: 6.5pt, fill: rgb("#166534"), weight: "bold")[:27017]]
+              #v(0.3em)
+              #tech-pill("MongoDB 7", rgb("#16a34a"))
+              #h(8pt)
+              #text(size: 7.5pt, fill: rgb("#999999"))[Collections: #text(fill: rgb("#666"))[Users · FitnessPlans · DailyLogs · WeeklyCheckIns]]
+            ],
           )
         ]
       ]
@@ -500,8 +545,8 @@
   ]
 ]
 
-#v(0.1em)
-#align(center)[#text(size: 8.5pt, fill: rgb("#999999"), style: "italic")[Figure 1 — Docker Compose orchestrates all three containers on a shared network.]]
+#v(0.3em)
+#align(center)[#text(size: 8.5pt, fill: rgb("#999999"), style: "italic")[Figure 1 — All three containers are orchestrated by Docker Compose on a shared bridge network. The client proxies API calls to the server, which reads and writes to MongoDB.]]
 
 // ═══════════════════════════════════════════════════════════
 // 8. APPLICATION SCREENSHOTS
