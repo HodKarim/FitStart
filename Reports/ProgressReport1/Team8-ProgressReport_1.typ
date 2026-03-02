@@ -4,19 +4,30 @@
   margin: (top: 1.2in, bottom: 1in, left: 0.9in, right: 0.9in),
   header: context {
     if counter(page).get().first() > 1 [
-      #set text(size: 8pt, fill: rgb("#666666"))
-      #grid(
-        columns: (1fr, 1fr),
-        align: (left, right),
-        [*FitStart* — Progress Report \#1],
-        [CS 161 | San José State University],
-      )
-      #line(length: 100%, stroke: 0.4pt + rgb("#cccccc"))
+      #block(
+        width: 100%,
+        inset: (x: 0pt, y: 0pt),
+      )[
+        #grid(
+          columns: (auto, 1fr, auto),
+          align: (left, center, right),
+          gutter: 8pt,
+          block(width: 3pt, height: 12pt, fill: rgb("#E5A823"), radius: 1pt)[],
+          text(size: 8pt, fill: rgb("#666666"), weight: "bold")[FitStart — Progress Report \#1],
+          text(size: 7.5pt, fill: rgb("#888888"))[CS 161 | San José State University],
+        )
+        #v(-0.1em)
+        #line(length: 100%, stroke: (paint: gradient.linear(rgb("#0055A2"), rgb("#E5A823")), thickness: 0.8pt))
+      ]
     ]
   },
   footer: context {
     set text(size: 8pt, fill: rgb("#999999"))
-    align(center)[#counter(page).display()]
+    align(center)[
+      #box(inset: (x: 10pt, y: 3pt), radius: 8pt, fill: rgb("#f0f2f8"), stroke: 0.4pt + rgb("#ddd"))[
+        #text(fill: rgb("#0055A2"), weight: "bold")[#counter(page).display()]
+      ]
+    ]
   },
 )
 
@@ -33,10 +44,16 @@
 // ─── Reusable Components ────────────────────────────────────
 
 #let section-heading(title) = {
-  v(0.6em)
-  text(size: 13pt, weight: "bold", fill: sjsu-blue)[#title]
-  v(-0.3em)
-  line(length: 100%, stroke: 1.5pt + sjsu-gold)
+  v(0.8em)
+  block(
+    width: 100%,
+    inset: (left: 12pt, y: 6pt, right: 0pt),
+    stroke: (left: 4pt + sjsu-gold),
+    fill: gradient.linear(sjsu-blue.lighten(95%), white, angle: 0deg),
+    radius: (right: 4pt),
+  )[
+    #text(size: 13pt, weight: "bold", fill: sjsu-blue)[#title]
+  ]
   v(0.3em)
 }
 
@@ -63,58 +80,75 @@
 // TITLE BLOCK
 // ═══════════════════════════════════════════════════════════
 
-#align(center)[
+// Title banner with gradient
+#block(
+  width: 100%,
+  inset: (x: 0pt, y: 0pt),
+  radius: 10pt,
+  clip: true,
+)[
+  // Dark blue banner
   #block(
     width: 100%,
-    inset: (x: 0pt, y: 20pt),
+    inset: (x: 24pt, top: 28pt, bottom: 16pt),
+    fill: gradient.linear(sjsu-dark, sjsu-blue, angle: 0deg),
   )[
-    #text(size: 10pt, weight: "bold", fill: sjsu-gold, tracking: 2pt)[TEAM 8]
-    #v(-0.2em)
-    #line(length: 40%, stroke: 1pt + sjsu-gold)
-    #v(0.3em)
-    #text(size: 22pt, weight: "bold", fill: sjsu-blue)[Progress Report \#1]
-    #v(0.1em)
-    #text(size: 12pt, fill: rgb("#555555"))[FitStart — A Fitness Onboarding Platform]
-    #v(0.8em)
-
+    #align(center)[
+      #text(size: 10pt, weight: "bold", fill: sjsu-gold, tracking: 3pt)[TEAM 8]
+      #v(0.1em)
+      #line(length: 30%, stroke: 1.2pt + sjsu-gold.lighten(30%))
+      #v(0.4em)
+      #text(size: 24pt, weight: "bold", fill: white)[Progress Report \#1]
+      #v(0.2em)
+      #text(size: 12pt, fill: white.darken(15%))[FitStart — A Fitness Onboarding Platform]
+    ]
+  ]
+  // Gold accent strip
+  #block(width: 100%, height: 4pt, fill: gradient.linear(sjsu-gold, sjsu-gold.lighten(40%), sjsu-gold, angle: 0deg))[]
+  // Info cards row
+  #block(
+    width: 100%,
+    inset: (x: 16pt, top: 12pt, bottom: 14pt),
+    fill: rgb("#f8f9fb"),
+  )[
     #grid(
       columns: (1fr, 1fr, 1fr),
       gutter: 12pt,
       block(
-        inset: 8pt,
+        inset: (x: 10pt, y: 8pt),
         radius: 6pt,
-        fill: light-blue,
+        fill: white,
         width: 100%,
+        stroke: 0.6pt + sjsu-blue.lighten(70%),
       )[
-        #text(size: 7pt, fill: rgb("#888888"), weight: "bold")[COURSE] \
+        #text(size: 7pt, fill: sjsu-blue, weight: "bold")[COURSE] \
         #text(size: 9pt, weight: "bold", fill: sjsu-dark)[CS 161 — Spring 2026]
       ],
       block(
-        inset: 8pt,
+        inset: (x: 10pt, y: 8pt),
         radius: 6pt,
-        fill: light-gold,
+        fill: white,
         width: 100%,
+        stroke: 0.6pt + sjsu-gold.lighten(50%),
       )[
-        #text(size: 7pt, fill: rgb("#888888"), weight: "bold")[SPRINT] \
+        #text(size: 7pt, fill: rgb("#b8860b"), weight: "bold")[SPRINT] \
         #text(size: 9pt, weight: "bold", fill: sjsu-dark)[Sprint \#1 — Week 5]
       ],
       block(
-        inset: 8pt,
+        inset: (x: 10pt, y: 8pt),
         radius: 6pt,
-        fill: light-blue,
+        fill: white,
         width: 100%,
+        stroke: 0.6pt + sjsu-blue.lighten(70%),
       )[
-        #text(size: 7pt, fill: rgb("#888888"), weight: "bold")[DATE] \
+        #text(size: 7pt, fill: sjsu-blue, weight: "bold")[DATE] \
         #text(size: 9pt, weight: "bold", fill: sjsu-dark)[March 1, 2026]
       ],
     )
-
-    #v(0.6em)
-    #text(size: 7pt, fill: rgb("#999999"))[San José State University]
+    #v(0.3em)
+    #align(center)[#text(size: 7.5pt, fill: rgb("#999999"))[San José State University]]
   ]
 ]
-
-#line(length: 100%, stroke: 1.5pt + sjsu-gold)
 #v(0.3em)
 
 // ═══════════════════════════════════════════════════════════
@@ -163,14 +197,20 @@
       width: 100%,
       inset: (x: 12pt, y: 8pt),
       radius: 5pt,
-      fill: if calc.rem(i, 2) == 0 { rgb("#f8f9fb") } else { white },
-      stroke: if calc.rem(i, 2) == 0 { 0.4pt + rgb("#e8eaee") } else { 0.4pt + rgb("#f0f0f0") },
+      fill: if calc.rem(i, 2) == 0 { sjsu-blue.lighten(97%) } else { white },
+      stroke: (left: 3pt + rgb("#16a34a"), rest: 0.4pt + rgb("#e8eaee")),
     )[
       #grid(
         columns: (auto, 1fr, auto),
         gutter: 10pt,
         align: (center, left, center),
-        text(size: 10pt, weight: "bold", fill: sjsu-blue)[#{i + 1}.],
+        block(
+          width: 24pt,
+          height: 24pt,
+          radius: 12pt,
+          fill: sjsu-blue,
+          inset: 0pt,
+        )[#align(center + horizon)[#text(size: 9pt, weight: "bold", fill: white)[#{i + 1}]]],
         [
           #text(size: 10pt, weight: "bold")[#title] \
           #text(size: 9pt, fill: rgb("#777777"))[#desc]
@@ -195,36 +235,42 @@
   // Aldridge
   block(
     width: 100%,
-    inset: 14pt,
     radius: 6pt,
-    stroke: 1pt + sjsu-blue.lighten(50%),
-    fill: sjsu-blue.lighten(95%),
+    clip: true,
+    stroke: 0.6pt + sjsu-blue.lighten(60%),
   )[
-    #text(size: 8pt, fill: sjsu-blue, weight: "bold", tracking: 1pt)[ALDRIDGE FONSECA — LEAD]
-    #v(0.3em)
-    #set text(size: 9.5pt)
-    - Set up Docker Compose with three containers
-    - Built the Express API (auth, plan, log, stats routes)
-    - Defined MongoDB schemas (User, FitnessPlan, DailyLog, WeeklyCheckIn)
-    - Created the React frontend with all page components
-    - Designed the UI with SJSU brand colors
-    - Implemented six chart visualizations using Recharts
-    - Wrote the seed script with demo user data
+    #block(width: 100%, height: 4pt, fill: sjsu-blue)[]
+    #block(inset: 14pt)[
+      #text(size: 8pt, fill: sjsu-blue, weight: "bold", tracking: 1pt)[ALDRIDGE FONSECA — LEAD]
+      #v(0.3em)
+      #set text(size: 9.5pt)
+      - Set up Docker Compose with three containers
+      - Built the Express API (auth, plan, log, stats routes)
+      - Defined MongoDB schemas (User, FitnessPlan, DailyLog, WeeklyCheckIn)
+      - Created the React frontend with all page components
+      - Designed the UI with SJSU brand colors
+      - Implemented six chart visualizations using Recharts
+      - Wrote the seed script with demo user data
+    ]
   ],
 
   // Hodo
   block(
     width: 100%,
-    inset: 14pt,
     radius: 6pt,
-    stroke: 1pt + sjsu-gold.lighten(40%),
-    fill: sjsu-gold.lighten(90%),
+    clip: true,
+    stroke: 0.6pt + sjsu-gold.lighten(40%),
   )[
-    #text(size: 8pt, fill: rgb("#b8860b"), weight: "bold", tracking: 1pt)[HODO ABDULKARIM]
-    #v(0.3em)
-    #set text(size: 9.5pt)
-    - _TBD — will be added after discussion with Hodo_
-    #v(3em)
+    #block(width: 100%, height: 4pt, fill: sjsu-gold)[]
+    #block(inset: 14pt)[
+      #text(size: 8pt, fill: rgb("#b8860b"), weight: "bold", tracking: 1pt)[HODO ABDULKARIM]
+      #v(0.3em)
+      #set text(size: 9.5pt)
+      - Researched and got a detailed 3D human muscle anatomy asset
+      - Imported the model into Blender and split major muscle groups into separate meshes
+      - Renamed and organized the muscle objects so they can be highlighted dynamically in Unity
+      - Optimized the mesh structure for WebGL performance and Unity integration
+    ]
   ],
 )
 
@@ -254,14 +300,20 @@
       width: 100%,
       inset: (x: 12pt, y: 8pt),
       radius: 5pt,
-      fill: if is-virtual { light-gold } else { rgb("#f8f9fb") },
-      stroke: 0.4pt + if is-virtual { sjsu-gold.lighten(60%) } else { rgb("#e8eaee") },
+      fill: if is-virtual { light-gold } else { light-blue },
+      stroke: (left: 3pt + if is-virtual { sjsu-gold } else { sjsu-blue }, rest: 0.4pt + if is-virtual { sjsu-gold.lighten(60%) } else { sjsu-blue.lighten(70%) }),
     )[
       #grid(
         columns: (auto, 1fr, auto),
         gutter: 10pt,
         align: (center, left, center),
-        text(size: 10pt, weight: "bold", fill: sjsu-blue)[#{i + 1}],
+        block(
+          width: 24pt,
+          height: 24pt,
+          radius: 12pt,
+          fill: if is-virtual { sjsu-gold } else { sjsu-blue },
+          inset: 0pt,
+        )[#align(center + horizon)[#text(size: 9pt, weight: "bold", fill: white)[#{i + 1}]]],
         [
           #text(size: 10pt, weight: "bold")[#title] \
           #text(size: 9pt, fill: rgb("#555555"))[#desc]
@@ -327,14 +379,22 @@
     let pcolor = if priority == "High" { rgb("#dc2626") } else if priority == "Medium" { sjsu-gold } else { rgb("#6b7280") }
     block(
       width: 100%,
-      inset: (x: 12pt, y: 7pt),
+      inset: (x: 12pt, y: 8pt),
       radius: 5pt,
       fill: if calc.rem(i, 2) == 0 { rgb("#f8f9fb") } else { white },
-      stroke: 0.4pt + rgb("#e8eaee"),
+      stroke: (left: 3pt + pcolor, rest: 0.4pt + rgb("#e8eaee")),
     )[
       #grid(
-        columns: (1fr, auto),
-        gutter: 8pt,
+        columns: (auto, 1fr, auto),
+        gutter: 10pt,
+        align: (center, left, center),
+        block(
+          width: 24pt,
+          height: 24pt,
+          radius: 12pt,
+          fill: pcolor.lighten(80%),
+          inset: 0pt,
+        )[#align(center + horizon)[#text(size: 9pt, weight: "bold", fill: pcolor)[#{i + 1}]]],
         [
           #text(size: 10pt, weight: "bold")[#title] \
           #text(size: 9pt, fill: rgb("#777777"))[#desc]
@@ -560,67 +620,57 @@
 
 #v(0.5em)
 
-// Landing / Login page
-#block(
-  width: 100%,
-  inset: 10pt,
-  radius: 6pt,
-  stroke: 0.6pt + rgb("#e0e2e6"),
-  fill: rgb("#fafafa"),
-)[
-  #text(size: 9pt, weight: "bold", fill: sjsu-blue)[Login Page] — The entry point for users with SJSU-branded split-panel layout.
-  #v(0.3em)
-  #align(center)[#image("../../landing page.png", width: 90%)]
-]
+// Screenshot helper
+#let screenshot-card(title, desc, path, accent: sjsu-blue) = {
+  block(
+    width: 100%,
+    radius: 8pt,
+    clip: true,
+    stroke: 0.6pt + accent.lighten(60%),
+  )[
+    #block(
+      width: 100%,
+      inset: (x: 12pt, y: 6pt),
+      fill: accent.lighten(90%),
+    )[
+      #grid(
+        columns: (auto, 1fr),
+        gutter: 8pt,
+        align: (center, left),
+        block(width: 8pt, height: 8pt, radius: 4pt, fill: accent)[],
+        [#text(size: 9.5pt, weight: "bold", fill: accent)[#title] #text(size: 9pt, fill: rgb("#666666"))[ — #desc]],
+      )
+    ]
+    #block(inset: 8pt, width: 100%)[
+      #align(center)[#image(path, width: 92%)]
+    ]
+  ]
+}
+
+#screenshot-card("Login Page", "Entry point with SJSU-branded split-panel layout", "../../landing page.png")
 
 #v(0.6em)
 
-// Sign Up page
-#block(
-  width: 100%,
-  inset: 10pt,
-  radius: 6pt,
-  stroke: 0.6pt + rgb("#e0e2e6"),
-  fill: rgb("#fafafa"),
-)[
-  #text(size: 9pt, weight: "bold", fill: sjsu-blue)[Registration Page] — New users create an account before proceeding to onboarding.
-  #v(0.3em)
-  #align(center)[#image("../../sign up.png", width: 90%)]
-]
+#screenshot-card("Registration Page", "New users create an account before onboarding", "../../sign up.png", accent: sjsu-gold)
 
 #v(0.6em)
 
-// Dashboard 1
-#block(
-  width: 100%,
-  inset: 10pt,
-  radius: 6pt,
-  stroke: 0.6pt + rgb("#e0e2e6"),
-  fill: rgb("#fafafa"),
-)[
-  #text(size: 9pt, weight: "bold", fill: sjsu-blue)[Dashboard — Overview] — Shows the daily workout plan, stat cards, calorie tracker, and targeted muscles.
-  #v(0.3em)
-  #align(center)[#image("../../alex 1.png", width: 90%)]
-]
+#screenshot-card("Dashboard — Overview", "Daily workout plan, stat cards, calorie tracker, and targeted muscles", "../../alex 1.png")
 
 #v(0.6em)
 
-// Dashboard 2
+#screenshot-card("Dashboard — Visualizations", "Weekly calorie bar chart and muscle group distribution pie chart", "../../alex 2.png", accent: sjsu-gold)
+
+#v(1.5em)
 #block(
   width: 100%,
-  inset: 10pt,
-  radius: 6pt,
-  stroke: 0.6pt + rgb("#e0e2e6"),
-  fill: rgb("#fafafa"),
+  inset: (x: 0pt, y: 12pt),
+  radius: 8pt,
+  fill: gradient.linear(sjsu-dark, sjsu-blue, angle: 0deg),
 )[
-  #text(size: 9pt, weight: "bold", fill: sjsu-blue)[Dashboard — Visualizations] — Weekly calorie bar chart and muscle group distribution pie chart.
-  #v(0.3em)
-  #align(center)[#image("../../alex 2.png", width: 90%)]
-]
-
-#v(1em)
-#align(center)[
-  #line(length: 30%, stroke: 0.8pt + sjsu-gold)
-  #v(0.2em)
-  #text(size: 8pt, fill: rgb("#aaaaaa"))[Team 8 · FitStart · CS 161 Spring 2026 · San José State University]
+  #align(center)[
+    #text(size: 8.5pt, fill: sjsu-gold, weight: "bold", tracking: 1pt)[Team 8 · FitStart]
+    #v(0.1em)
+    #text(size: 7.5pt, fill: white.darken(20%))[CS 161 Spring 2026 · San José State University]
+  ]
 ]
