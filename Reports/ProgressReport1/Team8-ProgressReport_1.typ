@@ -356,6 +356,33 @@
   )
 ]
 
+#v(6pt)
+
+#block(
+  width: 100%,
+  inset: (x: 14pt, y: 12pt),
+  radius: 6pt,
+  fill: rgb("#fef2f2"),
+  stroke: 1pt + rgb("#fca5a5"),
+)[
+  #grid(
+    columns: (auto, 1fr),
+    gutter: 12pt,
+    align: (center, left),
+    block(
+      width: 28pt,
+      height: 28pt,
+      radius: 14pt,
+      fill: rgb("#dc2626"),
+      inset: 0pt,
+    )[#align(center + horizon)[#text(size: 11pt, weight: "bold", fill: white)[2]]],
+    [
+      #text(size: 10.5pt, weight: "bold")[3D Model Performance Concerns] \
+      #text(size: 9.5pt, fill: rgb("#555555"))[The muscle anatomy model has a high polygon count, and putting it into a WebGL build could slow down page loads and use a lot of memory. We are worried this might make the app laggy on lower-end devices, so we will need to look into mesh optimization and lazy loading.]
+    ],
+  )
+]
+
 // ═══════════════════════════════════════════════════════════
 // 6. NEXT SPRINT
 // ═══════════════════════════════════════════════════════════
