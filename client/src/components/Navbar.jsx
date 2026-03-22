@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -45,6 +46,7 @@ function Navbar() {
             ))}
 
             <div className="flex items-center gap-3 ml-4 pl-4 border-l border-primary-600">
+              <NotificationBell />
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-gold-500 flex items-center justify-center text-primary-900 font-bold text-sm">
                   {user?.name?.charAt(0)?.toUpperCase() || "U"}

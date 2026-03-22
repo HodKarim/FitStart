@@ -75,7 +75,7 @@ function generatePlan(user) {
 
   const dailyCalorieTarget = estimateCalorieTarget(weight, height || 68, activityLevel, fitnessGoal);
 
-  // Determine workout days based on activity level
+  // how many days per week based on activity level
   const workoutDaysCount = {
     sedentary: 3,
     light: 4,

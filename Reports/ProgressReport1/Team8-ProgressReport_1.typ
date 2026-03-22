@@ -674,19 +674,19 @@
   ]
 }
 
-#screenshot-card("Login Page", "Entry point with SJSU-branded split-panel layout", "../../landing page.png")
+#screenshot-card("Login Page", "Entry point with SJSU-branded split-panel layout", "landing page.png")
 
 #v(0.6em)
 
-#screenshot-card("Registration Page", "New users create an account before onboarding", "../../sign up.png", accent: sjsu-gold)
+#screenshot-card("Registration Page", "New users create an account before onboarding", "sign up.png", accent: sjsu-gold)
 
 #v(0.6em)
 
-#screenshot-card("Dashboard — Overview", "Daily workout plan, stat cards, calorie tracker, and targeted muscles", "../../alex 1.png")
+#screenshot-card("Dashboard — Overview", "Daily workout plan, stat cards, calorie tracker, and targeted muscles", "alex 1.png")
 
 #v(0.6em)
 
-#screenshot-card("Dashboard — Visualizations", "Weekly calorie bar chart and muscle group distribution pie chart", "../../alex 2.png", accent: sjsu-gold)
+#screenshot-card("Dashboard — Visualizations", "Weekly calorie bar chart and muscle group distribution pie chart", "alex 2.png", accent: sjsu-gold)
 
 #v(1.5em)
 #block(

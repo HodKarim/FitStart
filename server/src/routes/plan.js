@@ -4,6 +4,7 @@ const WeeklyCheckIn = require("../models/WeeklyCheckIn");
 const User = require("../models/User");
 const auth = require("../middleware/auth");
 const { generatePlan } = require("../services/planGenerator");
+const { notifyPlanGenerated } = require("../services/notificationGenerator");
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ router.post("/generate", auth, async (req, res) => {
       return res.status(400).json({ error: "Complete onboarding first" });
     }
 
-    // Deactivate any existing active plan
+    // mark old plan as done
     await FitnessPlan.updateMany(
       { userId: req.userId, status: "active" },
       { status: "completed" }
@@ -30,6 +31,9 @@ router.post("/generate", auth, async (req, res) => {
       userId: req.userId,
       ...planData,
     });
+
+    // let the user know their plan is ready
+    notifyPlanGenerated(req.userId, plan.planName).catch(() => {});
 
     res.status(201).json(plan);
   } catch (err) {
@@ -75,7 +79,7 @@ router.post("/checkin", auth, async (req, res) => {
       return res.status(404).json({ error: "No active plan found" });
     }
 
-    // Determine week number based on plan start date
+    // figure out which week we're on
     const daysSinceStart = Math.floor(
       (Date.now() - new Date(plan.startDate).getTime()) / (1000 * 60 * 60 * 24)
     );
@@ -89,7 +93,7 @@ router.post("/checkin", auth, async (req, res) => {
       feeling: feeling || 3,
     });
 
-    // Update user's current weight
+    // save new weight to user profile
     await User.findByIdAndUpdate(req.userId, { weight: currentWeight });
 
     res.status(201).json(checkIn);

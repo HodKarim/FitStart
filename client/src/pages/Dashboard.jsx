@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import MuscleModelSlot from "../components/MuscleModelSlot";
+import AccountabilityPartnerCard from "../components/AccountabilityPartnerCard";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
@@ -313,6 +314,13 @@ function Dashboard() {
 
           {/* Targeted Muscles */}
           <MuscleModelSlot muscleGroups={selectedExercise?.muscleGroups || []} />
+        </div>
+      </div>
+
+      {/* Accountability Partner */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        <div className="lg:col-span-1">
+          <AccountabilityPartnerCard />
         </div>
       </div>
 

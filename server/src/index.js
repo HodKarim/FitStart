@@ -18,6 +18,8 @@ app.use("/api/plan", require("./routes/plan"));
 app.use("/api/log", require("./routes/log"));
 app.use("/api/stats", require("./routes/stats"));
 app.use("/api/exercises", require("./routes/exercises"));
+app.use("/api/notifications", require("./routes/notifications"));
+app.use("/api/partners", require("./routes/partners"));
 
 // Health check
 app.get("/api/health", (req, res) => {
