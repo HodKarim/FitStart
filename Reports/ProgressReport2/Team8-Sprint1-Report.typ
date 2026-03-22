@@ -283,8 +283,11 @@
     ("Dashboard integration", "Plugged the partner card into the dashboard next to the existing stat and calorie widgets.", "Aldridge"),
     ("Seed script updates", "Added partnership pairings, 11 sample nudges (all 10 types), and partner notifications to the seeder.", "Aldridge"),
     ("Partner nudge notifications", "When you nudge your partner they get a notification in their bell automatically.", "Aldridge"),
-    ("3D model mesh cleanup", "Split the full anatomy model into individual muscle group meshes in Blender. Renamed and organized all objects.", "Hodo"),
-    ("3D model export testing", "Tested glTF and FBX export formats to figure out which one works best for web rendering.", "Hodo"),
+    ("Muscle group planning", "Studied major muscle groups and anatomy structure to decide how the model should be segmented in a way that stays accurate but beginner-friendly.", "Hodo"),
+    ("3D mesh separation", "Separated the original full-body mesh into individual muscle group objects in Blender using edit mode tools.", "Hodo"),
+    ("Geometry cleanup", "Cleaned up overlapping vertices, disconnected geometry, and other artifacts created during the separation process.", "Hodo"),
+    ("Scene organization", "Renamed and organized muscle objects in the Blender scene hierarchy to make later frontend mapping easier.", "Hodo"),
+    ("3D model export testing", "Tested export formats such as glTF and FBX to evaluate compatibility with browser-based rendering.", "Hodo"),
   )
 
   for (i, item) in items.enumerate() {
@@ -331,7 +334,7 @@
 
 #{
   let items = (
-    ("3D model browser integration", "The model's prepped in Blender but we still can't get it rendering in the browser. Going back and forth between React Three Fiber and Unity WebGL.", "Hodo"),
+    ("3D model browser integration", "The Blender model was completed and separated into muscle groups, but browser integration was not finished. React Three Fiber setup and rendering in the React frontend still need to be implemented.", "Hodo"),
     ("Unit & integration tests", "We wanted to get features out first so tests didn't happen this sprint. Need to make this a priority next time.", "Both"),
   )
 
@@ -409,10 +412,13 @@
       #text(size: 8pt, fill: rgb("#b8860b"), weight: "bold", tracking: 1pt)[HODO ABDULKARIM]
       #v(0.3em)
       #set text(size: 9.5pt)
-      - Cleaned up and split the 3D muscle model into separate meshes
-      - Researched React Three Fiber vs Unity WebGL for the browser
-      - Tested glTF and FBX export formats for web compatibility
-      - Tried different LOD settings to get the polygon count down
+    - Studied major muscle groups to determine how to segment the model accurately
+    - Simplified the muscle grouping to keep the visualization non indimitating and beginner-friendly
+    - Separated the male and female meshes into individual muscle group objects
+    - Cleaned up overlapping vertices and disconnected geometry after separation
+    - Renamed and organized muscle objects in the Blender scene hierarchy
+    - Tested glTF and FBX export formats for future web integration
+    - Researched React Three Fiber as a rendering approach for the frontend
     ]
   ],
 )
@@ -527,8 +533,8 @@
       inset: 0pt,
     )[#align(center + horizon)[#text(size: 11pt, weight: "bold", fill: white)[1]]],
     [
-      #text(size: 10.5pt, weight: "bold")[3D model integration is still stuck] \
-      #text(size: 9.5pt, fill: rgb("#555555"))[We still haven't figured out the best way to get the 3D muscle model into the browser. Looked at both React Three Fiber and Unity WebGL but can't decide which one to go with. This is the biggest thing we're carrying over.]
+      #text(size: 10.5pt, weight: "bold")[3D model browser integration is still unfinished] \
+      #text(size: 9.5pt, fill: rgb("#555555"))[The Blender modeling work is done, but we still have not completed rendering the muscle model in the browser. The main blocker is deciding and implementing the frontend rendering workflow with React Three Fiber.]
     ],
   )
 ]
