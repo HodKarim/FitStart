@@ -254,7 +254,7 @@
   #v(0.2em)
   #text(size: 10pt)[Our product backlog is tracked in a shared Google Sheet. Each row has the task description, who it's assigned to, start date, and target completion date.] \
   #v(0.2em)
-  #text(size: 9pt, fill: rgb("#999999"), style: "italic")[Link: (to be added before submission)]
+  #text(size: 9pt, fill: sjsu-blue)[#link("https://docs.google.com/spreadsheets/d/16zcPqdBljSJae5Ncn2yBx9_FSsy8GwGdfPJa3KwrHiQ/edit?usp=sharing")[View Product Backlog on Google Sheets ↗]]
 ]
 
 // ═══════════════════════════════════════════════════════════
@@ -413,7 +413,7 @@
       #v(0.3em)
       #set text(size: 9.5pt)
     - Studied major muscle groups to determine how to segment the model accurately
-    - Simplified the muscle grouping to keep the visualization non indimitating and beginner-friendly
+    - Simplified the muscle grouping to keep the visualization non-intimidating and beginner-friendly
     - Separated the male and female meshes into individual muscle group objects
     - Cleaned up overlapping vertices and disconnected geometry after separation
     - Renamed and organized muscle objects in the Blender scene hierarchy
