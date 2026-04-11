@@ -1,3 +1,4 @@
+import MuscleExplorer from "./pages/MuscleExplorer";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
@@ -66,6 +67,14 @@ function App() {
             }
           />
           <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} />} />
+          <Route
+            path="/explorer"
+            element={
+              <ProtectedRoute>
+                <MuscleExplorer />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </main>
     </div>
