@@ -205,6 +205,41 @@
     padding: 12px; font-size: 0.52em; color: var(--muted); margin-top: 10px;
     line-height: 1.5;
   }
+
+  /* ── sprint progress slides ── */
+  .sprint-badge {
+    display: inline-block; border-radius: 20px; padding: 3px 14px;
+    font-size: 0.45em; font-weight: 700; margin-bottom: 12px;
+  }
+  .sprint-badge.s1 { background: var(--a-light); border: 1px solid #c8d8e8; color: var(--primary); }
+  .sprint-badge.s2 { background: var(--g-light); border: 1px solid #e8d8a8; color: #b8860b; }
+  .sprint-section { margin-bottom: 10px; }
+  .sprint-section .s-label {
+    font-size: 0.48em; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .sprint-section .s-label.green { color: var(--green); }
+  .sprint-section .s-label.red { color: var(--red-soft); }
+  .sprint-section .s-label.blue { color: var(--primary); }
+  .sprint-section .s-label.gold-l { color: var(--gold); }
+  .sprint-item {
+    font-size: 0.5em; padding: 6px 10px; border-radius: 6px;
+    margin-bottom: 4px; display: flex; align-items: baseline; gap: 8px;
+  }
+  .sprint-item .si-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .sprint-item .si-text { color: #444; line-height: 1.4; }
+  .sprint-item .si-text strong { color: var(--dark); }
+  .sprint-item.done { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .sprint-item.done .si-dot { background: var(--green); }
+  .sprint-item.issue { background: #fef2f2; border: 1px solid #f5c6c6; }
+  .sprint-item.issue .si-dot { background: var(--red-soft); }
+  .sprint-item.moved { background: #fffbeb; border: 1px solid #fde68a; }
+  .sprint-item.moved .si-dot { background: var(--gold); }
+  .sprint-meta {
+    display: flex; gap: 20px; font-size: 0.45em; color: var(--muted); margin-top: 10px;
+    padding: 6px 10px; background: #f8f9fb; border-radius: 6px;
+  }
+  .sprint-meta strong { color: var(--dark); }
 </style>
 </head>
 <body>
@@ -224,7 +259,7 @@
 <section>
   <h2 style="text-align:center;">What is FitStart?</h2>
   <div style="max-width:720px; margin:0 auto; text-align:center; font-size:0.7em; color:var(--muted); margin-bottom: 30px;">
-    FitStart is a web application designed to help <strong style="color:var(--dark);">complete beginners</strong> start their fitness journey.
+    FitStart is a web application designed to help <strong style="color:var(--gold);">complete beginners</strong> start their fitness journey.
   </div>
 
   <div class="tech-row">
@@ -232,7 +267,7 @@
     <span class="tech-pill gold-pill">Three.js</span>
     <span class="tech-pill">Node.js + Express</span>
     <span class="tech-pill gold-pill">MongoDB</span>
-    <span class="tech-pill gold-pill">TailwindCSS</span>
+    <span class="tech-pill">TailwindCSS</span>
   </div>
 </section>
 
