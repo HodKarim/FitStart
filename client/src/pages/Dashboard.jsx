@@ -9,6 +9,7 @@ import {
   PieChart, Pie, Cell, Legend,
 } from "recharts";
 
+
 function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -21,10 +22,11 @@ function Dashboard() {
   const [muscleData, setMuscleData] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const [selectedPlanDayIndex, setSelectedPlanDayIndex] = useState(0);
+
   const today = new Date().toISOString().split("T")[0];
-  const dayIndex = new Date().getDay();
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const todayName = dayNames[dayIndex];
+  const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+
 
   useEffect(() => {
     if (user && !user.onboardingComplete) {
@@ -55,18 +57,61 @@ function Dashboard() {
     }
   };
 
-  const getTodayExercises = () => {
-    if (!plan?.weeks?.length) return [];
-    const week = plan.weeks[0];
-    const dayData = week.days.find((d) => d.day === todayName);
-    return dayData?.exercises || [];
-  };
 
-  const todayExercises = getTodayExercises();
-  const completedCount = todayExercises.filter((ex) =>
-    todayLog?.exercisesCompleted?.find((e) => e.name === ex.name)?.completed
-  ).length;
-  const exerciseProgress = todayExercises.length > 0 ? Math.round((completedCount / todayExercises.length) * 100) : 0;
+  const flattenedPlanDays =
+  plan?.weeks?.flatMap((week, weekIndex) =>
+    week.days.map((day, dayIndex) => ({
+      ...day,
+      weekIndex,
+      dayIndex,
+    }))
+  ) || [];
+
+
+
+  const getTodayPlanIndex = () => {
+    if (!plan?.startDate || !flattenedPlanDays.length) return 0;
+
+    const start = new Date(plan.startDate);
+    const now = new Date();
+
+    const diffMs = now - start;
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) return 0;
+    if (diffDays >= flattenedPlanDays.length) return flattenedPlanDays.length - 1;
+
+    return diffDays;
+  };
+  useEffect(() => {
+  if (flattenedPlanDays.length > 0) {
+    setSelectedPlanDayIndex(getTodayPlanIndex());
+  }
+}, [plan]);
+
+
+const selectedPlanDay = flattenedPlanDays[selectedPlanDayIndex] || null;
+const displayedExercises = selectedPlanDay?.exercises || [];
+
+
+const goToPreviousDay = () => {
+  setSelectedPlanDayIndex((prev) => Math.max(prev - 1, 0));
+};
+
+const goToNextDay = () => {
+  setSelectedPlanDayIndex((prev) =>
+    Math.min(prev + 1, flattenedPlanDays.length - 1)
+  );
+};
+
+const completedCount = displayedExercises.filter((ex) =>
+  todayLog?.exercisesCompleted?.find((e) => e.name === ex.name)?.completed
+).length;
+
+const exerciseProgress =
+  displayedExercises.length > 0
+    ? Math.round((completedCount / displayedExercises.length) * 100)
+    : 0;
 
   const handleToggleExercise = async (exerciseName) => {
     const currentCompleted = todayLog?.exercisesCompleted || [];
@@ -113,6 +158,7 @@ function Dashboard() {
     );
   }
 
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header with greeting */}
@@ -129,10 +175,15 @@ function Dashboard() {
         {plan && (
           <div className="hidden sm:flex items-center gap-2 bg-primary-50 border border-primary-100 rounded-full px-4 py-2">
             <div className="w-2 h-2 rounded-full bg-gold-500 animate-pulse"></div>
-            <span className="text-sm font-medium text-primary-700">{plan.planName}</span>
-          </div>
+            <span className="text-sm font-medium text-primary-700">
+        {plan.planName} • Week {(selectedPlanDay?.weekIndex ?? 0) + 1}
+      </span></div>
         )}
       </div>
+
+      
+
+      
 
       {/* Overview Cards */}
       {overview && (
@@ -185,35 +236,78 @@ function Dashboard() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
         {/* Today's Exercises */}
         <div className="lg:col-span-2 card p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">Today's Workout</h2>
-              <p className="text-sm text-gray-500 mt-0.5">{completedCount} of {todayExercises.length} exercises completed</p>
+              <h2 className="text-lg font-bold text-gray-900">Workout Plan</h2>
+              <p className="text-sm text-gray-500 mt-0.5">
+                {selectedPlanDay
+                  ? `${selectedPlanDay.day} • Week ${selectedPlanDay.weekIndex + 1}`
+                  : "No workout selected"}
+              </p>
+              <p className="text-sm text-gray-500">
+                {completedCount} of {displayedExercises.length} exercises completed
+              </p>
             </div>
-            {todayExercises.length > 0 && (
-              <div className="flex items-center gap-3">
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={goToPreviousDay}
+                disabled={selectedPlanDayIndex === 0}
+                className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center disabled:opacity-40"
+              >
+                ←
+              </button>
+
+              <button
+                onClick={goToNextDay}
+                disabled={selectedPlanDayIndex === flattenedPlanDays.length - 1}
+                className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center disabled:opacity-40"
+              >
+                →
+              </button>
+
+              {displayedExercises.length > 0 && (
                 <div className="w-12 h-12 relative">
                   <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
-                    <path d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e5e7eb" strokeWidth="3" />
-                    <path d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#0055A2" strokeWidth="3" strokeDasharray={`${exerciseProgress}, 100`} strokeLinecap="round" />
+                    <path
+                      d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none"
+                      stroke="#e5e7eb"
+                      strokeWidth="3"
+                    />
+                    <path
+                      d="M18 2.0845a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none"
+                      stroke="#0055A2"
+                      strokeWidth="3"
+                      strokeDasharray={`${exerciseProgress}, 100`}
+                      strokeLinecap="round"
+                    />
                   </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-primary-600">{exerciseProgress}%</span>
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-primary-600">
+                    {exerciseProgress}%
+                  </span>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-
+          
           {!plan ? (
             <div className="text-center py-12">
-              <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+              <div className="w-16 h-16 bg-gold-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
               </div>
-              <p className="text-gray-500 font-medium">No active plan</p>
-              <p className="text-gray-400 text-sm mt-1">Go to Settings to generate a fitness plan</p>
+              <p className="text-gray-700 font-semibold">Scheduled Rest Day</p>
+              <p className="text-gray-400 text-sm mt-1">
+                Browse the arrows to preview other days in your plan.
+              </p>
             </div>
-          ) : todayExercises.length === 0 ? (
+          ) : displayedExercises.length === 0 ? (
             <div className="text-center py-12">
               <div className="w-16 h-16 bg-gold-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
@@ -223,7 +317,7 @@ function Dashboard() {
             </div>
           ) : (
             <div className="space-y-2.5">
-              {todayExercises.map((ex, i) => (
+              {displayedExercises.map((ex, i) => (
                 <div
                   key={i}
                   onClick={() => setSelectedExercise(ex)}
@@ -269,6 +363,8 @@ function Dashboard() {
             </div>
           )}
         </div>
+
+
 
         {/* Right Column */}
         <div className="space-y-6">
