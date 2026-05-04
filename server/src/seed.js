@@ -1,5 +1,5 @@
-// seed script — populates db with 3 demo users + data
-// run: node src/seed.js
+// seed script — wipes db and creates 3 demo users with rich data
+// run: docker compose exec server node src/seed.js
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const connectDB = require("./config/db");
@@ -26,48 +26,59 @@ function rand(min, max) {
 
 const DEMO_USERS = [
   {
-    email: "alex@sjsu.edu",
-    password: "password123",
-    name: "Alex Martinez",
+    email: "demo1@gmail.com",
+    password: "123456",
+    name: "Demo User 1",
     height: 70,
-    weight: 195,
-    goalWeight: 170,
+    weight: 220,
+    goalWeight: 208,
     activityLevel: "moderate",
     fitnessGoal: "lose_weight",
-    // 28 days of data, steady weight loss, good adherence
     daysOfData: 28,
-    weightTrend: [195, 193, 191, 189],
+    weightTrend: [220, 215, 211, 208],
     calorieRange: [1600, 2100],
-    completionRate: 0.85, // 85% exercise completion
+    completionRate: 0.88,
   },
   {
-    email: "priya@sjsu.edu",
-    password: "password123",
-    name: "Priya Sharma",
-    height: 64,
-    weight: 130,
-    goalWeight: 140,
+    email: "demo2@gmail.com",
+    password: "123456",
+    name: "Demo User 2",
+    height: 68,
+    weight: 155,
+    goalWeight: 158,
     activityLevel: "active",
     fitnessGoal: "build_muscle",
-    // 21 days of data, gaining muscle weight
     daysOfData: 21,
-    weightTrend: [130, 132, 133],
-    calorieRange: [2200, 2800],
-    completionRate: 0.92,
+    weightTrend: [155, 157, 158],
+    calorieRange: [2400, 2900],
+    completionRate: 0.9,
   },
   {
-    email: "jordan@sjsu.edu",
-    password: "password123",
-    name: "Jordan Lee",
-    height: 68,
-    weight: 160,
-    goalWeight: 155,
+    email: "demo3@gmail.com",
+    password: "123456",
+    name: "Demo User 3",
+    height: 66,
+    weight: 175,
+    goalWeight: 175,
     activityLevel: "light",
     fitnessGoal: "general_fitness",
-    // 14 days of data, just started
     daysOfData: 14,
-    weightTrend: [160, 159],
+    weightTrend: [175, 174],
     calorieRange: [1800, 2300],
+    completionRate: 0.7,
+  },
+  {
+    email: "demo4@gmail.com",
+    password: "123456",
+    name: "Demo User 4",
+    height: 72,
+    weight: 190,
+    goalWeight: 185,
+    activityLevel: "moderate",
+    fitnessGoal: "lose_weight",
+    daysOfData: 10,
+    weightTrend: [190, 188],
+    calorieRange: [1700, 2200],
     completionRate: 0.65,
   },
 ];
@@ -231,44 +242,44 @@ async function seed() {
 
   // 6. seed accountability partnerships + nudges
   const allUsers = await User.find({}).lean();
-  const alex = allUsers.find((u) => u.email === "alex@sjsu.edu");
-  const priya = allUsers.find((u) => u.email === "priya@sjsu.edu");
-  const jordan = allUsers.find((u) => u.email === "jordan@sjsu.edu");
+  const demo1 = allUsers.find((u) => u.email === "demo1@gmail.com");
+  const demo2 = allUsers.find((u) => u.email === "demo2@gmail.com");
+  const demo3 = allUsers.find((u) => u.email === "demo3@gmail.com");
 
-  // alex <-> priya = active partnership
+  // demo1 <-> demo2 = active partnership
   const partnership = await AccountabilityPartner.create({
-    user1: alex._id,
-    user2: priya._id,
+    user1: demo1._id,
+    user2: demo2._id,
     status: "active",
     createdAt: new Date(daysAgo(14)),
   });
-  console.log("\nPartnership: Alex <-> Priya (active)");
+  console.log("\nPartnership: Demo User 1 <-> Demo User 2 (active)");
 
-  // jordan = pending (waiting for a match)
+  // demo3 = pending (waiting for a match)
   await AccountabilityPartner.create({
-    user1: jordan._id,
+    user1: demo3._id,
     user2: null,
     status: "pending",
     createdAt: new Date(daysAgo(2)),
   });
-  console.log("Partnership: Jordan (pending — waiting for partner)");
+  console.log("Partnership: Demo User 3 (pending — waiting for partner)");
 
   // seed nudges across the full spectrum so every reaction type shows up
   const nudgeData = [
-    // encouraging nudges from priya -> alex
-    { senderId: priya._id, receiverId: alex._id, reaction: "great_job", message: "Saw your streak — amazing!", daysAgo: 5 },
-    { senderId: priya._id, receiverId: alex._id, reaction: "on_fire", message: "", daysAgo: 4 },
-    { senderId: priya._id, receiverId: alex._id, reaction: "keep_going", message: "Almost at 30 days!", daysAgo: 2 },
-    { senderId: priya._id, receiverId: alex._id, reaction: "you_got_this", message: "", daysAgo: 1 },
-    // tough love nudges from priya -> alex
-    { senderId: priya._id, receiverId: alex._id, reaction: "did_you_workout", message: "Haven't seen you log today...", daysAgo: 3 },
-    { senderId: priya._id, receiverId: alex._id, reaction: "no_excuses", message: "", daysAgo: 0 },
-    // nudges from alex -> priya (mix of encouraging + tough)
-    { senderId: alex._id, receiverId: priya._id, reaction: "lets_crush_it", message: "Leg day today let's go", daysAgo: 6 },
-    { senderId: alex._id, receiverId: priya._id, reaction: "push_harder", message: "You slacked yesterday!", daysAgo: 4 },
-    { senderId: alex._id, receiverId: priya._id, reaction: "step_it_up", message: "", daysAgo: 3 },
-    { senderId: alex._id, receiverId: priya._id, reaction: "dont_slack", message: "Where are your logs??", daysAgo: 1 },
-    { senderId: alex._id, receiverId: priya._id, reaction: "great_job", message: "Hit a new PR?!", daysAgo: 0 },
+    // encouraging nudges from demo2 -> demo1
+    { senderId: demo2._id, receiverId: demo1._id, reaction: "great_job", message: "Saw your streak — amazing!", daysAgo: 5 },
+    { senderId: demo2._id, receiverId: demo1._id, reaction: "on_fire", message: "", daysAgo: 4 },
+    { senderId: demo2._id, receiverId: demo1._id, reaction: "keep_going", message: "Almost at 30 days!", daysAgo: 2 },
+    { senderId: demo2._id, receiverId: demo1._id, reaction: "you_got_this", message: "", daysAgo: 1 },
+    // tough love nudges from demo2 -> demo1
+    { senderId: demo2._id, receiverId: demo1._id, reaction: "did_you_workout", message: "Haven't seen you log today...", daysAgo: 3 },
+    { senderId: demo2._id, receiverId: demo1._id, reaction: "no_excuses", message: "", daysAgo: 0 },
+    // nudges from demo1 -> demo2 (mix of encouraging + tough)
+    { senderId: demo1._id, receiverId: demo2._id, reaction: "lets_crush_it", message: "Leg day today let's go", daysAgo: 6 },
+    { senderId: demo1._id, receiverId: demo2._id, reaction: "push_harder", message: "You slacked yesterday!", daysAgo: 4 },
+    { senderId: demo1._id, receiverId: demo2._id, reaction: "step_it_up", message: "", daysAgo: 3 },
+    { senderId: demo1._id, receiverId: demo2._id, reaction: "dont_slack", message: "Where are your logs??", daysAgo: 1 },
+    { senderId: demo1._id, receiverId: demo2._id, reaction: "great_job", message: "Hit a new PR?!", daysAgo: 0 },
   ];
 
   for (const n of nudgeData) {
@@ -283,11 +294,11 @@ async function seed() {
   }
   console.log(`Nudges seeded: ${nudgeData.length} (all reaction types covered)`);
 
-  // add partner_nudge notifications for alex (received nudges)
+  // add partner_nudge notifications for demo1 (received nudges)
   const partnerNotifs = [
-    { userId: alex._id, title: "Nudge from Priya", message: "Priya is checking in on you. Don't skip today!", read: false, createdAt: new Date(daysAgo(0)) },
-    { userId: alex._id, title: "Nudge from Priya", message: "Priya is checking in on you. Don't skip today!", read: true, createdAt: new Date(daysAgo(1)) },
-    { userId: priya._id, title: "Nudge from Alex", message: "Alex is checking in on you. Don't skip today!", read: false, createdAt: new Date(daysAgo(0)) },
+    { userId: demo1._id, title: "Nudge from Demo User 2", message: "Demo User 2 is checking in on you. Don't skip today!", read: false, createdAt: new Date(daysAgo(0)) },
+    { userId: demo1._id, title: "Nudge from Demo User 2", message: "Demo User 2 is checking in on you. Don't skip today!", read: true, createdAt: new Date(daysAgo(1)) },
+    { userId: demo2._id, title: "Nudge from Demo User 1", message: "Demo User 1 is checking in on you. Don't skip today!", read: false, createdAt: new Date(daysAgo(0)) },
   ];
   for (const pn of partnerNotifs) {
     await Notification.create({ ...pn, type: "partner_nudge", metadata: { partnerName: pn.title.split("from ")[1] } });
@@ -295,13 +306,14 @@ async function seed() {
   console.log(`Partner notifications: ${partnerNotifs.length}`);
 
   console.log("\n✅ Seed complete! Demo accounts:");
-  console.log("  1. alex@sjsu.edu    / password123  (Weight Loss — 28 days, paired with Priya)");
-  console.log("  2. priya@sjsu.edu   / password123  (Muscle Building — 21 days, paired with Alex)");
-  console.log("  3. jordan@sjsu.edu  / password123  (General Fitness — 14 days, waiting for partner)");
+  console.log("  1. demo1@gmail.com  / 123456  (Weight Loss — 28 days, paired with Demo User 2)");
+  console.log("  2. demo2@gmail.com  / 123456  (Muscle Building — 21 days, paired with Demo User 1)");
+  console.log("  3. demo3@gmail.com  / 123456  (General Fitness — 14 days, waiting for partner)");
+  console.log("  4. demo4@gmail.com  / 123456  (Weight Loss — 10 days, NO partner — use for animation test)");
   console.log("\nPartnership flows to test:");
-  console.log("  • Alex/Priya: active pair with sent+received nudges (all 10 reaction types)");
-  console.log("  • Jordan: pending state (waiting for accountability partner)");
-  console.log("  • New user: register fresh account -> 'Find My Partner' CTA");
+  console.log("  • Demo 1/2: active pair with sent+received nudges (all 10 reaction types)");
+  console.log("  • Demo 3: pending state (waiting for accountability partner)");
+  console.log("  • Demo 4: no partner — click 'Find My Partner' to see radar + celebration animation");
 
   process.exit(0);
 }

@@ -44,11 +44,21 @@ router.get("/overview", auth, async (req, res) => {
     const lost = startWeight - currentWeight;
     const progressPercent = totalToLose > 0 ? Math.round((lost / totalToLose) * 100) : 0;
 
+    // Calorie adherence — % of days within ±200 of target
+    let calorieAdherencePercent = 0;
+    if (plan?.dailyCalorieTarget) {
+      const allLogs = await DailyLog.find({ userId: req.userId }).sort({ date: -1 }).limit(30);
+      const target = plan.dailyCalorieTarget;
+      const withinRange = allLogs.filter((l) => Math.abs(l.caloriesConsumed - target) <= 200).length;
+      calorieAdherencePercent = allLogs.length > 0 ? Math.round((withinRange / allLogs.length) * 100) : 0;
+    }
+
     res.json({
       streak,
       currentWeight,
       goalWeight,
       progressPercent: Math.max(0, Math.min(100, progressPercent)),
+      calorieAdherencePercent,
       activePlan: plan ? { id: plan._id, name: plan.planName, dailyCalorieTarget: plan.dailyCalorieTarget } : null,
     });
   } catch (err) {
@@ -178,6 +188,63 @@ router.get("/weekly-summary", auth, async (req, res) => {
     res.json(data);
   } catch (err) {
     console.error("Weekly summary error:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/stats/exercise-volume — total sets + reps completed per day
+router.get("/exercise-volume", auth, async (req, res) => {
+  try {
+    const plan = await FitnessPlan.findOne({ userId: req.userId, status: "active" });
+    if (!plan) return res.json([]);
+
+    // build exercise name -> { sets, reps } lookup from plan
+    const exerciseMap = {};
+    for (const week of plan.weeks) {
+      for (const day of week.days) {
+        for (const ex of day.exercises) {
+          if (ex.name !== "Rest Day") {
+            exerciseMap[ex.name] = { sets: ex.sets || 0, reps: ex.reps || 0 };
+          }
+        }
+      }
+    }
+
+    const logs = await DailyLog.find({ userId: req.userId }).sort({ date: 1 }).limit(30);
+    const data = logs.map((log) => {
+      let totalSets = 0;
+      let totalReps = 0;
+      for (const ex of log.exercisesCompleted) {
+        if (ex.completed && exerciseMap[ex.name]) {
+          totalSets += exerciseMap[ex.name].sets;
+          totalReps += exerciseMap[ex.name].reps;
+        }
+      }
+      return { date: log.date.slice(5), totalSets, totalReps };
+    });
+    res.json(data);
+  } catch (err) {
+    console.error("Exercise volume stats error:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/stats/bmi — BMI trend from check-ins
+router.get("/bmi", auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select("height");
+    const checkIns = await WeeklyCheckIn.find({ userId: req.userId }).sort({ createdAt: 1 });
+    if (!user?.height || !checkIns.length) return res.json([]);
+
+    // imperial BMI = 703 * weight / (height^2)
+    const data = checkIns.map((c) => ({
+      date: c.createdAt.toISOString().split("T")[0],
+      weight: c.currentWeight,
+      bmi: Math.round((703 * c.currentWeight / (user.height * user.height)) * 10) / 10,
+    }));
+    res.json(data);
+  } catch (err) {
+    console.error("BMI stats error:", err);
     res.status(500).json({ error: "Server error" });
   }
 });

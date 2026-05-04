@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { partnerApi } from "../services/api";
 import NudgeModal from "./NudgeModal";
 import NudgeHistory from "./NudgeHistory";
@@ -13,6 +13,19 @@ function AccountabilityPartnerCard() {
   const [leaving, setLeaving] = useState(false);
   const [showNudgeModal, setShowNudgeModal] = useState(false);
   const [tab, setTab] = useState("received");
+  // animation states for partner search flow
+  const [searchPhase, setSearchPhase] = useState(null); // null | "searching" | "celebrating"
+  const [foundPartner, setFoundPartner] = useState(null);
+
+  // stable confetti particles — generated once so they don't jitter on re-render
+  const confettiParticles = useMemo(() => {
+    return Array.from({ length: 12 }).map((_, i) => ({
+      color: ["#E5A823", "#ffffff", "#0055A2", "#60a5fa"][i % 4],
+      tx: `${Math.round((Math.random() - 0.5) * 200)}px`,
+      ty: `${Math.round((Math.random() - 0.5) * 150 - 50)}px`,
+      delay: i * 0.08,
+    }));
+  }, []);
 
   useEffect(() => {
     fetchPartnership();
@@ -53,13 +66,43 @@ function AccountabilityPartnerCard() {
 
   async function handleJoin() {
     setJoining(true);
+    setSearchPhase("searching");
+    const startTime = Date.now();
+
     try {
       const res = await partnerApi.join();
-      setPartnership(res.data.partnership);
-      setPartner(res.data.partner);
+      const elapsed = Date.now() - startTime;
+      const minSearchMs = 4000;
+      const waitRemaining = Math.max(0, minSearchMs - elapsed);
+
+      if (res.data.matched) {
+        // found a partner — celebrate!
+        setFoundPartner(res.data.partner);
+        setTimeout(() => {
+          setSearchPhase("celebrating");
+          setJoining(false);
+          // celebration lasts 1.5s then show active view
+          setTimeout(() => {
+            setPartnership(res.data.partnership);
+            setPartner(res.data.partner);
+            setSearchPhase(null);
+            setFoundPartner(null);
+            // load nudges for the new active partnership
+            partnerApi.getNudges().then((r) => setNudges(r.data.nudges));
+            partnerApi.getSentNudges().then((r) => setSentNudges(r.data.nudges));
+          }, 1500);
+        }, waitRemaining);
+      } else {
+        // went straight to pending — no celebration needed
+        setTimeout(() => {
+          setPartnership(res.data.partnership);
+          setSearchPhase(null);
+          setJoining(false);
+        }, waitRemaining);
+      }
     } catch (err) {
       console.error("Join failed:", err);
-    } finally {
+      setSearchPhase(null);
       setJoining(false);
     }
   }
@@ -98,6 +141,119 @@ function AccountabilityPartnerCard() {
         </div>
         <div className="flex justify-center py-8">
           <div className="animate-spin rounded-full h-6 w-6 border-2 border-primary-200 border-t-primary-500" />
+        </div>
+      </div>
+    );
+  }
+
+  // searching animation
+  if (searchPhase === "searching") {
+    return (
+      <div className="card overflow-hidden relative">
+        <style>{`
+          @keyframes radar-ping {
+            0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; }
+            100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+          }
+          @keyframes orbit {
+            0% { transform: rotate(0deg) translateX(60px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(60px) rotate(-360deg); }
+          }
+          @keyframes orbit-reverse {
+            0% { transform: rotate(0deg) translateX(40px) rotate(0deg); }
+            100% { transform: rotate(-360deg) translateX(40px) rotate(360deg); }
+          }
+          @keyframes typing-dot {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+            40% { transform: translateY(-6px); opacity: 1; }
+          }
+        `}</style>
+        <div className="bg-gradient-to-br from-primary-800 via-primary-900 to-primary-900 p-8 text-white text-center relative overflow-hidden min-h-[260px] flex flex-col items-center justify-center">
+          <div className="relative h-32 w-full flex items-center justify-center mb-5">
+            {/* radar rings */}
+            <div className="absolute w-16 h-16 rounded-full border-2 border-white/20" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }} />
+            <div className="absolute w-16 h-16 rounded-full border-2 border-gold-400/40" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', animation: 'radar-ping 2s ease-out infinite' }} />
+            <div className="absolute w-16 h-16 rounded-full border-2 border-gold-400/30" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', animation: 'radar-ping 2s ease-out 0.6s infinite' }} />
+            <div className="absolute w-16 h-16 rounded-full border-2 border-gold-400/20" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', animation: 'radar-ping 2s ease-out 1.2s infinite' }} />
+            {/* center icon */}
+            <div className="w-12 h-12 rounded-full bg-gold-500 flex items-center justify-center shadow-lg shadow-gold-500/30 relative z-10">
+              <svg className="w-6 h-6 text-primary-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            {/* orbiting dots */}
+            <div className="absolute" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', animation: 'orbit 3s linear infinite' }}>
+              <div className="w-2 h-2 rounded-full bg-white/60" />
+            </div>
+            <div className="absolute" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', animation: 'orbit-reverse 2.5s linear infinite' }}>
+              <div className="w-2.5 h-2.5 rounded-full bg-gold-400/60" />
+            </div>
+          </div>
+          <h3 className="text-lg font-bold mb-1">Searching for your partner</h3>
+          <div className="flex items-center justify-center gap-1 mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-white" style={{ animation: 'typing-dot 1s infinite' }} />
+            <span className="w-1.5 h-1.5 rounded-full bg-white" style={{ animation: 'typing-dot 1s 0.2s infinite' }} />
+            <span className="w-1.5 h-1.5 rounded-full bg-white" style={{ animation: 'typing-dot 1s 0.4s infinite' }} />
+          </div>
+          <button
+            onClick={() => {
+              setSearchPhase(null);
+              setJoining(false);
+            }}
+            className="py-2 px-4 bg-white/10 text-white/80 font-medium text-xs rounded-lg hover:bg-white/20 transition-all"
+          >
+            Cancel Search
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // celebration animation
+  if (searchPhase === "celebrating") {
+    return (
+      <div className="card overflow-hidden relative">
+        <style>{`
+          @keyframes scale-in-bounce {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+          }
+          @keyframes confetti-pop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.6); opacity: 0; }
+          }
+        `}</style>
+        <div className="bg-gradient-to-br from-primary-700 via-primary-800 to-primary-900 p-8 text-white text-center relative overflow-hidden min-h-[260px] flex flex-col items-center justify-center">
+          {/* confetti particles */}
+          {confettiParticles.map((p, i) => (
+            <div
+              key={i}
+              className="absolute w-2 h-2 rounded-full"
+              style={{
+                top: '50%',
+                left: '50%',
+                backgroundColor: p.color,
+                animation: `confetti-pop 1s ease-out ${p.delay}s forwards`,
+                '--tx': p.tx,
+                '--ty': p.ty,
+              }}
+            />
+          ))}
+          <div className="relative z-10">
+            <div className="w-16 h-16 rounded-full bg-green-500 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-green-500/30" style={{ animation: 'scale-in-bounce 0.6s ease-out forwards' }}>
+              <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 className="text-xl font-bold mb-1" style={{ animation: 'scale-in-bounce 0.5s 0.3s ease-out forwards', opacity: 0 }}>Match Found!</h3>
+            <p className="text-white/80 text-sm mb-1" style={{ animation: 'scale-in-bounce 0.5s 0.5s ease-out forwards', opacity: 0 }}>
+              You&apos;ve been paired with
+            </p>
+            <p className="text-gold-400 font-bold text-lg" style={{ animation: 'scale-in-bounce 0.5s 0.7s ease-out forwards', opacity: 0 }}>
+              {foundPartner?.name || "Your Partner"}
+            </p>
+          </div>
         </div>
       </div>
     );

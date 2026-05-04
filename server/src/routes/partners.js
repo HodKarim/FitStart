@@ -212,6 +212,41 @@ router.get("/stats", auth, async (req, res) => {
     const sent = await Nudge.countDocuments({ senderId: req.userId, receiverId: partnerId });
     const received = await Nudge.countDocuments({ senderId: partnerId, receiverId: req.userId });
 
+    // requesting user's own streak (for comparison)
+    let myStreak = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split("T")[0];
+      const log = await DailyLog.findOne({ userId: req.userId, date: dateStr });
+      if (log) myStreak++;
+      else if (i > 0) break;
+    }
+
+    // nudge timeline — last 14 days grouped by day
+    const nudgeTimeline = [];
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+    const nudges = await Nudge.find({
+      partnershipId: partnership._id,
+      createdAt: { $gte: twoWeeksAgo },
+    }).sort({ createdAt: 1 });
+
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split("T")[0];
+      const dayNudges = nudges.filter((n) => {
+        const nDate = new Date(n.createdAt).toISOString().split("T")[0];
+        return nDate === dateStr;
+      });
+      nudgeTimeline.push({
+        date: d.toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric" }),
+        sent: dayNudges.filter((n) => n.senderId.toString() === req.userId).length,
+        received: dayNudges.filter((n) => n.senderId.toString() === partnerId.toString()).length,
+      });
+    }
+
     res.json({
       hasPartner: true,
       partner: {
@@ -222,6 +257,8 @@ router.get("/stats", auth, async (req, res) => {
       },
       nudgeStats: { sent, received },
       partnershipCreatedAt: partnership.createdAt,
+      myStreak,
+      nudgeTimeline,
     });
   } catch (err) {
     console.error("Partner stats error:", err);

@@ -71,6 +71,8 @@ function Stats() {
   const [streakData, setStreakData] = useState([]);
   const [weeklyData, setWeeklyData] = useState([]);
   const [muscleData, setMuscleData] = useState([]);
+  const [exerciseVolumeData, setExerciseVolumeData] = useState([]);
+  const [bmiData, setBmiData] = useState([]);
   const [overview, setOverview] = useState(null);
   const [partnerStats, setPartnerStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -95,12 +97,14 @@ function Stats() {
   const fetchStats = async () => {
     setRefreshing(true);
     try {
-      const [weightRes, calorieRes, streakRes, weeklyRes, muscleRes, overviewRes, partnerRes] = await Promise.all([
+      const [weightRes, calorieRes, streakRes, weeklyRes, muscleRes, volRes, bmiRes, overviewRes, partnerRes] = await Promise.all([
         api.get("/stats/weight").catch(() => ({ data: [] })),
         api.get("/stats/calories").catch(() => ({ data: [] })),
         api.get("/stats/streaks").catch(() => ({ data: [] })),
         api.get("/stats/weekly-summary").catch(() => ({ data: [] })),
         api.get("/stats/muscles").catch(() => ({ data: [] })),
+        api.get("/stats/exercise-volume").catch(() => ({ data: [] })),
+        api.get("/stats/bmi").catch(() => ({ data: [] })),
         api.get("/stats/overview").catch(() => null),
         api.get("/partners/stats").catch(() => null),
       ]);
@@ -109,6 +113,8 @@ function Stats() {
       setStreakData(streakRes.data);
       setWeeklyData(weeklyRes.data);
       setMuscleData(muscleRes.data);
+      setExerciseVolumeData(volRes.data);
+      setBmiData(bmiRes.data);
       if (overviewRes) setOverview(overviewRes.data);
       if (partnerRes) setPartnerStats(partnerRes.data);
     } catch (err) {
@@ -421,6 +427,110 @@ function Stats() {
             <EmptyState icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" title="No calorie data yet" subtitle="Start logging your meals on the Dashboard to see your intake vs target" />
           )}
         </div>
+
+        {/* Exercise Volume */}
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Exercise Volume</h2>
+              <p className="text-xs text-gray-500">Total sets and reps completed per day</p>
+            </div>
+          </div>
+          {exerciseVolumeData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={280}>
+              <LineChart data={exerciseVolumeData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="left" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                <Tooltip content={<CustomTooltip />} />
+                <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="text-xs text-gray-600">{value}</span>} />
+                <Line yAxisId="left" type="monotone" dataKey="totalSets" stroke="#0055A2" strokeWidth={2} dot={false} name="Sets" />
+                <Line yAxisId="right" type="monotone" dataKey="totalReps" stroke="#E5A823" strokeWidth={2} dot={false} name="Reps" />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <EmptyState icon="M4 6h16M4 12h16M4 18h16" title="No exercise data yet" subtitle="Complete workouts to track your volume over time" />
+          )}
+        </div>
+
+        {/* Calorie Adherence */}
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Calorie Adherence</h2>
+              <p className="text-xs text-gray-500">How often you hit your daily target</p>
+            </div>
+          </div>
+          {overview?.calorieAdherencePercent !== undefined ? (
+            <div className="flex flex-col items-center">
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie
+                    data={[
+                      { name: "On Target", value: overview.calorieAdherencePercent },
+                      { name: "Off Target", value: 100 - overview.calorieAdherencePercent },
+                    ]}
+                    cx="50%" cy="50%" innerRadius={65} outerRadius={85}
+                    startAngle={90} endAngle={-270}
+                    dataKey="value" stroke="none"
+                  >
+                    <Cell fill="#22c55e" />
+                    <Cell fill="#e5e7eb" />
+                  </Pie>
+                  <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="text-center -mt-4">
+                <p className="text-3xl font-bold text-gray-900">{overview.calorieAdherencePercent}<span className="text-lg text-gray-400">%</span></p>
+                <p className="text-xs text-gray-500 mt-0.5">Within ±200 cal of target</p>
+              </div>
+              {overview?.activePlan?.dailyCalorieTarget && (
+                <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
+                  <span className="w-2 h-2 rounded-full bg-green-500" />
+                  <span>Target: {overview.activePlan.dailyCalorieTarget} cal/day</span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <EmptyState icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" title="No calorie data yet" subtitle="Log your meals to see how well you hit your target" />
+          )}
+        </div>
+
+        {/* BMI Trend */}
+        <div className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">BMI Trend</h2>
+              <p className="text-xs text-gray-500">Body mass index from your check-ins</p>
+            </div>
+          </div>
+          {bmiData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={280}>
+              <LineChart data={bmiData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} tickFormatter={(d) => d.slice(5)} />
+                <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} domain={["auto", "auto"]} />
+                <Tooltip content={<CustomTooltip />} />
+                <ReferenceLine y={18.5} stroke="#22c55e" strokeDasharray="3 3" label={{ value: "Underweight", fill: "#22c55e", fontSize: 10, position: "insideBottomLeft" }} />
+                <ReferenceLine y={25} stroke="#E5A823" strokeDasharray="3 3" label={{ value: "Overweight", fill: "#E5A823", fontSize: 10, position: "insideBottomLeft" }} />
+                <ReferenceLine y={30} stroke="#ef4444" strokeDasharray="3 3" label={{ value: "Obese", fill: "#ef4444", fontSize: 10, position: "insideBottomLeft" }} />
+                <Line type="monotone" dataKey="bmi" stroke="#0055A2" strokeWidth={2.5} dot={{ fill: "#0055A2", r: 4, strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: "#E5A823" }} name="BMI" />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <EmptyState icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" title="No BMI data yet" subtitle="Complete a weekly check-in to track your BMI trend" />
+          )}
+        </div>
       </div>
       </>
       ) : (
@@ -561,6 +671,70 @@ function Stats() {
                   <p className="text-xs text-gold-600 font-medium mt-1">Received</p>
                 </div>
               </div>
+            </div>
+
+            {/* Streak Comparison */}
+            <div className="card p-6">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Streak Comparison</h2>
+                  <p className="text-xs text-gray-500">Who&apos;s been more consistent lately</p>
+                </div>
+              </div>
+              {partnerStats?.myStreak !== undefined ? (
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={[
+                    { name: "You", streak: partnerStats.myStreak, fill: "#0055A2" },
+                    { name: "Partner", streak: partnerStats.partner?.streak || 0, fill: "#E5A823" },
+                  ]} layout="vertical" barSize={40}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                    <YAxis dataKey="name" type="category" tick={{ fontSize: 12, fill: "#374151", fontWeight: 500 }} axisLine={false} tickLine={false} width={60} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar dataKey="streak" radius={[0, 6, 6, 0]} name="Day Streak">
+                      {[
+                        { name: "You", fill: "#0055A2" },
+                        { name: "Partner", fill: "#E5A823" },
+                      ].map((entry, i) => (
+                        <Cell key={i} fill={entry.fill} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <EmptyState icon="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" title="No streak data" subtitle="Start logging workouts to compare streaks" />
+              )}
+            </div>
+
+            {/* Nudge Frequency Timeline */}
+            <div className="card p-6">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-9 h-9 rounded-xl bg-gold-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Nudge Frequency</h2>
+                  <p className="text-xs text-gray-500">Sent vs received over the last 14 days</p>
+                </div>
+              </div>
+              {partnerStats?.nudgeTimeline?.length > 0 ? (
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={partnerStats.nudgeTimeline}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#6b7280" }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={50} />
+                    <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="text-xs text-gray-600">{value}</span>} />
+                    <Bar dataKey="sent" stackId="a" fill="#0055A2" name="Sent" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="received" stackId="a" fill="#E5A823" name="Received" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <EmptyState icon="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" title="No nudge history" subtitle="Send and receive nudges to see your exchange timeline" />
+              )}
             </div>
           </>
         )}
