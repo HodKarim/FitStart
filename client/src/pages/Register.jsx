@@ -69,30 +69,14 @@ function Register() {
             ))}
           </div>
 
-          {/* Testimonial */}
-          <div className="bg-white/10 backdrop-blur rounded-xl p-5 mb-8 max-w-md">
-            <svg className="w-6 h-6 text-gold-400 mb-2 opacity-60" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-            </svg>
-            <p className="text-white/90 text-sm italic leading-relaxed mb-3">
-              &ldquo;FitStart helped me stay consistent with my workouts. The accountability partner feature is a game-changer!&rdquo;
-            </p>
-            <div className="flex items-center gap-2">
-              <img src="https://i.pravatar.cc/80?img=33" alt="" className="w-7 h-7 rounded-full object-cover" loading="lazy" />
-              <div>
-                <p className="text-white text-xs font-semibold">Alex M.</p>
-                <p className="text-primary-200 text-[10px]">Computer Science, Class of 2026</p>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Fellow Spartans */}
         <div className="relative z-10">
           <div className="flex items-center gap-4">
             <div className="flex -space-x-3">
-              {["https://i.pravatar.cc/80?img=3", "https://i.pravatar.cc/80?img=9", "https://i.pravatar.cc/80?img=11", "https://i.pravatar.cc/80?img=16", "https://i.pravatar.cc/80?img=22", "https://i.pravatar.cc/80?img=25"].map((src, i) => (
-                <img key={i} src={src} alt="" className="w-10 h-10 rounded-full border-2 border-primary-800 object-cover" loading="lazy" />
+              {["bg-gold-400", "bg-primary-400", "bg-gold-500", "bg-primary-300", "bg-gold-300", "bg-primary-500"].map((bg, i) => (
+                <div key={i} className={`w-10 h-10 rounded-full border-2 border-primary-800 ${bg}`} />
               ))}
             </div>
             <div>

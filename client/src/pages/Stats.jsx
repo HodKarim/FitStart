@@ -355,6 +355,7 @@ function Stats() {
               name: group,
               value: muscleData.filter((m) => muscles.includes(m.name)).reduce((sum, m) => sum + m.value, 0),
             })).filter((g) => g.value > 0);
+            const total = grouped.reduce((s, g) => s + g.value, 0);
             return (
               <div className="flex flex-col lg:flex-row items-center gap-4">
                 <ResponsiveContainer width="100%" height={280}>
@@ -362,12 +363,15 @@ function Stats() {
                     <Pie data={grouped} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} innerRadius={50} paddingAngle={2}
                       label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                       labelLine={false}
+                      fontSize={11}
                     >
                       {grouped.map((_, i) => (
                         <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }} />
+                    <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }}
+                      formatter={(val) => `${total > 0 ? Math.round((val / total) * 100) : 0}%`}
+                    />
                     <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="text-xs text-gray-600">{value}</span>} />
                   </PieChart>
                 </ResponsiveContainer>

@@ -76,8 +76,8 @@ function Login() {
         <div className="relative z-10">
           <div className="flex items-center gap-4">
             <div className="flex -space-x-3">
-              {["https://i.pravatar.cc/80?img=1", "https://i.pravatar.cc/80?img=5", "https://i.pravatar.cc/80?img=8", "https://i.pravatar.cc/80?img=12", "https://i.pravatar.cc/80?img=15", "https://i.pravatar.cc/80?img=20"].map((src, i) => (
-                <img key={i} src={src} alt="" className="w-10 h-10 rounded-full border-2 border-primary-800 object-cover" loading="lazy" />
+              {["bg-gold-400", "bg-primary-400", "bg-gold-500", "bg-primary-300", "bg-gold-300", "bg-primary-500"].map((bg, i) => (
+                <div key={i} className={`w-10 h-10 rounded-full border-2 border-primary-800 ${bg}`} />
               ))}
             </div>
             <div>

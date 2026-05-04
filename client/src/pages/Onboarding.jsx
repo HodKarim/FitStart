@@ -39,11 +39,11 @@ function getGoalWeightOptions(currentWeight, fitnessGoal) {
     case "general_fitness":
     default:
       return [
-        { value: w - 3, label: `-3 lbs (${w - 3} lbs)`, desc: "Slight cut", ...DIFFICULTY.easy },
-        { value: w - 1, label: `-1 lb (${w - 1} lbs)`, desc: "Trim down", ...DIFFICULTY.moderate },
-        { value: w, label: `Maintain (${w} lbs)`, desc: "Stay where you are", bg: "bg-gray-50", border: "border-gray-200", text: "text-gray-700", dot: "bg-gray-400", badge: "Maintain" },
-        { value: w + 1, label: `+1 lb (${w + 1} lbs)`, desc: "Slight bulk", ...DIFFICULTY.hard },
-        { value: w + 3, label: `+3 lbs (${w + 3} lbs)`, desc: "Build up", ...DIFFICULTY.vhard },
+        { value: w, label: `Maintain (${w} lbs)`, desc: "Stay where you are", ...DIFFICULTY.easy },
+        { value: w - 2, label: `-2 lbs (${w - 2} lbs)`, desc: "Slight trim", ...DIFFICULTY.moderate },
+        { value: w + 2, label: `+2 lbs (${w + 2} lbs)`, desc: "Slight build", ...DIFFICULTY.moderate },
+        { value: w - 5, label: `-5 lbs (${w - 5} lbs)`, desc: "Focused cut", ...DIFFICULTY.hard },
+        { value: w + 5, label: `+5 lbs (${w + 5} lbs)`, desc: "Focused bulk", ...DIFFICULTY.vhard },
       ];
   }
 }
