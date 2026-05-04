@@ -112,7 +112,7 @@ function Onboarding() {
       });
       await api.post("/plan/generate");
       await refreshUser();
-      navigate("/dashboard");
+      navigate("/dashboard", { state: { isNewUser: true } });
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong");
     } finally {
@@ -121,7 +121,7 @@ function Onboarding() {
   };
 
   if (user?.onboardingComplete) {
-    navigate("/dashboard");
+    navigate("/dashboard", { state: { isNewUser: true } });
     return null;
   }
 

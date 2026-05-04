@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import MuscleModelSlot from "../components/MuscleModelSlot";
 import AccountabilityPartnerCard from "../components/AccountabilityPartnerCard";
+import { getExerciseDetails } from "../data/exerciseDetails";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
@@ -25,8 +26,17 @@ function Dashboard() {
 
   const [selectedPlanDayIndex, setSelectedPlanDayIndex] = useState(0);
 
+  const [hoveredExercise, setHoveredExercise] = useState(null);
+  const [hoverPosition, setHoverPosition] = useState({ x: 0, y: 0 });
+
   const today = new Date().toISOString().split("T")[0];
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const location = useLocation();
+  const isNewUser = location.state?.isNewUser;
+  
+  const hoveredExerciseDetails = hoveredExercise
+    ? getExerciseDetails(hoveredExercise.name)
+    : null;
 
 
   useEffect(() => {
@@ -179,7 +189,8 @@ const exerciseProgress =
       <div className="flex items-start justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">
-            Welcome back, <span className="text-primary-500">{user?.name?.split(" ")[0]}</span>
+            {isNewUser ? "Welcome" : "Welcome back"},{" "}
+            <span className="text-primary-500">{user?.name?.split(" ")[0]}</span>
           </h1>
           <p className="text-gray-500 mt-1 flex items-center gap-2">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
@@ -341,7 +352,15 @@ const exerciseProgress =
                 <div
                   key={i}
                   onClick={() => setSelectedExercise(ex)}
-                  className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 group ${
+                  onMouseEnter={(e) => {
+                    setHoveredExercise(ex);
+                    setHoverPosition({
+                      x: e.clientX,
+                      y: e.clientY,
+                    });
+                  }}
+                  onMouseLeave={() => setHoveredExercise(null)}
+                  className={`relative flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 group ${
                     selectedExercise?.name === ex.name
                       ? "border-primary-400 bg-primary-50 shadow-sm"
                       : isExerciseCompleted(ex.name)
@@ -378,6 +397,32 @@ const exerciseProgress =
                       </span>
                     ))}
                   </div>
+                  {hoveredExercise?.name === ex.name && hoveredExerciseDetails && (
+                    <div
+                      className="fixed z-50 w-[420px] rounded-2xl border border-gray-100 bg-white p-4 shadow-xl"
+                      style={{
+                        left: hoverPosition.x + 12,
+                        top: hoverPosition.y + 12,
+                      }}
+                    >
+                      <p className="text-sm font-bold text-gray-900 mb-2">
+                        How to perform {ex.name}
+                      </p>
+
+                      <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600">
+                        {hoveredExerciseDetails.instructions.map((step, index) => (
+                          <li key={index}>{step}</li>
+                        ))}
+                      </ol>
+
+                      <div className="mt-3 rounded-xl bg-primary-50 border border-primary-100 p-3">
+                        <p className="text-xs font-semibold text-primary-800">Beginner tip</p>
+                        <p className="text-sm text-primary-700 mt-1">
+                          {hoveredExerciseDetails.tip}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
