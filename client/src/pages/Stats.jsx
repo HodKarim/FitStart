@@ -32,33 +32,37 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 function HeatMapGrid({ streakData }) {
-  const weeks = [];
-  const days = [...streakData].sort((a, b) => new Date(a.date) - new Date(b.date));
-  let week = [];
-  days.forEach((day) => {
-    week.push(day);
-    if (week.length === 7) {
-      weeks.push(week);
-      week = [];
-    }
-  });
-  if (week.length) weeks.push(week);
+  // build a 4-row x 7-col grid (most recent 28 days)
+  const sorted = [...streakData].sort((a, b) => new Date(a.date) - new Date(b.date));
+  // take last 28 days, pad if needed
+  const last28 = sorted.slice(-28);
+  while (last28.length < 28) last28.unshift({ date: "", completed: false });
+
+  // split into 4 rows of 7
+  const rows = [];
+  for (let r = 0; r < 4; r++) {
+    rows.push(last28.slice(r * 7, r * 7 + 7));
+  }
+  const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
   return (
-    <div className="flex gap-1">
-      {weeks.map((wk, wi) => (
-        <div key={wi} className="flex flex-col gap-1">
-          {wk.map((day) => (
-            <div
-              key={day.date}
-              title={`${day.date}: ${day.completed ? "Completed" : "Not completed"}`}
-              className={`w-7 h-7 rounded-sm transition-all duration-150 ${
-                day.completed ? "bg-primary-500 shadow-sm" : "bg-gray-100"
-              }`}
-            />
-          ))}
-        </div>
-      ))}
+    <div className="w-full">
+      <div className="grid grid-cols-7 gap-1 mb-1">
+        {dayLabels.map((d) => (
+          <div key={d} className="text-center text-[10px] text-gray-400 font-medium">{d}</div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {rows.flat().map((day, i) => (
+          <div
+            key={i}
+            title={day.date ? `${day.date}: ${day.completed ? "Completed" : "Inactive"}` : ""}
+            className={`aspect-square rounded-sm transition-all duration-150 ${
+              !day.date ? "bg-gray-50" : day.completed ? "bg-primary-500 shadow-sm" : "bg-gray-100"
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -149,8 +153,8 @@ function Stats() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Your Stats</h1>
-          <p className="text-gray-500 mt-1">Track your progress over time</p>
+          <h1 className="text-3xl font-bold text-gray-900">{activeTab === "partner" ? "Partner Insights" : "Your Stats"}</h1>
+          <p className="text-gray-500 mt-1">{activeTab === "partner" ? "See how your partner is doing" : "Track your progress over time"}</p>
         </div>
         <button
           onClick={fetchStats}
@@ -286,7 +290,7 @@ function Stats() {
                 <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
-                {overview?.dailyCalorieTarget && <ReferenceLine y={overview.dailyCalorieTarget} stroke="#0055A2" strokeDasharray="5 5" label={{ value: "Target", fill: "#0055A2", fontSize: 11, position: "right" }} />}
+                {overview?.activePlan?.dailyCalorieTarget && <ReferenceLine y={overview.activePlan.dailyCalorieTarget} stroke="#0055A2" strokeDasharray="5 5" label={{ value: "Target", fill: "#0055A2", fontSize: 11, position: "right" }} />}
                 <Bar dataKey="calories" fill="#E5A823" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -338,21 +342,38 @@ function Stats() {
               <p className="text-xs text-gray-500">How your plan targets different muscles</p>
             </div>
           </div>
-          {muscleData.length > 0 ? (
-            <div className="flex flex-col lg:flex-row items-center gap-4">
-              <ResponsiveContainer width="100%" height={280}>
-                <PieChart>
-                  <Pie data={muscleData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} innerRadius={50} paddingAngle={2}>
-                    {muscleData.map((_, i) => (
-                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }} />
-                  <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="text-xs text-gray-600">{value}</span>} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
+          {muscleData.length > 0 ? (() => {
+            // group into major muscle groups
+            const majorGroups = {
+              "Upper Body": ["chest", "shoulders", "triceps", "biceps", "brachialis", "forearms"],
+              "Back": ["back", "lats", "trapezius"],
+              "Core": ["core", "obliques", "serratus"],
+              "Lower Body": ["legs", "quads", "hamstrings", "glutes", "calves"],
+              "Full Body": ["full_body"],
+            };
+            const grouped = Object.entries(majorGroups).map(([group, muscles]) => ({
+              name: group,
+              value: muscleData.filter((m) => muscles.includes(m.name)).reduce((sum, m) => sum + m.value, 0),
+            })).filter((g) => g.value > 0);
+            return (
+              <div className="flex flex-col lg:flex-row items-center gap-4">
+                <ResponsiveContainer width="100%" height={280}>
+                  <PieChart>
+                    <Pie data={grouped} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} innerRadius={50} paddingAngle={2}
+                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                      labelLine={false}
+                    >
+                      {grouped.map((_, i) => (
+                        <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ background: "#002f59", color: "#fff", border: "none", borderRadius: 8, fontSize: 12 }} />
+                    <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="text-xs text-gray-600">{value}</span>} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            );
+          })() : (
             <EmptyState icon="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" title="No plan data" subtitle="Generate a fitness plan to see muscle distribution" />
           )}
         </div>
@@ -392,39 +413,6 @@ function Stats() {
             </div>
           ) : (
             <EmptyState icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" title="No activity data yet" subtitle="Complete exercises to build your streak!" />
-          )}
-        </div>
-
-        {/* Calorie vs Target */}
-        <div className="lg:col-span-2 card p-6">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-gold-50 flex items-center justify-center">
-              <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">Calories vs Target</h2>
-              <p className="text-xs text-gray-500">See how your intake compares to your daily goal</p>
-            </div>
-          </div>
-          {calorieData.length > 0 && overview?.dailyCalorieTarget ? (
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={calorieData}>
-                <defs>
-                  <linearGradient id="gradCalories" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E5A823" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#E5A823" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} tickFormatter={(d) => d.slice(5)} />
-                <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
-                <ReferenceLine y={overview.dailyCalorieTarget} stroke="#0055A2" strokeDasharray="5 5" label={{ value: "Target", fill: "#0055A2", fontSize: 11, position: "right" }} />
-                <Area type="monotone" dataKey="calories" stroke="#E5A823" strokeWidth={2} fill="url(#gradCalories)" name="Calories" />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <EmptyState icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" title="No calorie data yet" subtitle="Start logging your meals on the Dashboard to see your intake vs target" />
           )}
         </div>
 
@@ -635,12 +623,12 @@ function Stats() {
                   <p className="text-xs text-gray-500">Which days they logged workouts this week</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-7 gap-2 w-full">
                 {partnerStats.partner?.weekActivity?.map((active, i) => {
                   const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
                   return (
                     <div key={i} className="flex flex-col items-center gap-1.5">
-                      <div className={`w-10 h-10 rounded-lg transition-all ${active ? "bg-primary-500 shadow-sm" : "bg-gray-100"}`} />
+                      <div className={`w-full aspect-square rounded-lg transition-all ${active ? "bg-primary-500 shadow-sm" : "bg-gray-100"}`} />
                       <span className="text-[10px] text-gray-500 font-medium">{dayNames[i]}</span>
                     </div>
                   );
@@ -709,33 +697,6 @@ function Stats() {
               )}
             </div>
 
-            {/* Nudge Frequency Timeline */}
-            <div className="card p-6">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-gold-50 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-gray-900">Nudge Frequency</h2>
-                  <p className="text-xs text-gray-500">Sent vs received over the last 14 days</p>
-                </div>
-              </div>
-              {partnerStats?.nudgeTimeline?.length > 0 ? (
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={partnerStats.nudgeTimeline}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#6b7280" }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={50} />
-                    <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} allowDecimals={false} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend iconType="circle" iconSize={8} formatter={(value) => <span className="text-xs text-gray-600">{value}</span>} />
-                    <Bar dataKey="sent" stackId="a" fill="#0055A2" name="Sent" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="received" stackId="a" fill="#E5A823" name="Received" radius={[2, 2, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <EmptyState icon="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" title="No nudge history" subtitle="Send and receive nudges to see your exchange timeline" />
-              )}
-            </div>
           </>
         )}
       </div>

@@ -35,9 +35,11 @@ const DEMO_USERS = [
     activityLevel: "moderate",
     fitnessGoal: "lose_weight",
     daysOfData: 28,
-    weightTrend: [220, 215, 211, 208],
-    calorieRange: [1600, 2100],
-    completionRate: 0.88,
+    // uniform weight drop: ~3 lbs/week
+    weightTrend: [220, 217, 214, 211, 208],
+    calorieTarget: 2100,
+    // per-week completion rates for variation
+    weeklyRates: [0.85, 0.92, 0.78, 0.95],
   },
   {
     email: "demo2@gmail.com",
@@ -48,10 +50,11 @@ const DEMO_USERS = [
     goalWeight: 158,
     activityLevel: "active",
     fitnessGoal: "build_muscle",
-    daysOfData: 21,
-    weightTrend: [155, 157, 158],
-    calorieRange: [2400, 2900],
-    completionRate: 0.9,
+    daysOfData: 28,
+    // steady muscle gain
+    weightTrend: [155, 155.5, 156.5, 157, 158],
+    calorieTarget: 2800,
+    weeklyRates: [0.90, 0.88, 0.95, 0.82],
   },
   {
     email: "demo3@gmail.com",
@@ -59,13 +62,14 @@ const DEMO_USERS = [
     name: "Demo User 3",
     height: 66,
     weight: 175,
-    goalWeight: 175,
+    goalWeight: 168,
     activityLevel: "light",
     fitnessGoal: "general_fitness",
-    daysOfData: 14,
-    weightTrend: [175, 174],
-    calorieRange: [1800, 2300],
-    completionRate: 0.7,
+    daysOfData: 28,
+    // steady drop
+    weightTrend: [175, 173.5, 172, 170.5, 169],
+    calorieTarget: 2000,
+    weeklyRates: [0.70, 0.80, 0.65, 0.88],
   },
 ];
 
@@ -110,30 +114,42 @@ async function seed() {
     });
     console.log(`  Plan: ${plan.planName} (${plan.dailyCalorieTarget} kcal/day)`);
 
-    // 3. Create daily logs
+    // 3. Create daily logs with per-week variation
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     let logsCreated = 0;
+
+    // guarantee streak: last N days always have a log (N depends on user)
+    const streakDays = demo.email === "demo1@gmail.com" ? 14 : demo.email === "demo2@gmail.com" ? 10 : 7;
 
     for (let i = demo.daysOfData; i >= 0; i--) {
       const dateStr = daysAgo(i);
       const dateObj = new Date(dateStr);
       const dayName = dayNames[dateObj.getDay()];
 
-      // Find today's exercises from plan
-      const week = plan.weeks[0];
-      const dayData = week.days.find((d) => d.day === dayName);
+      // which week of the plan is this day in (0-indexed)
+      const weekIdx = Math.min(Math.floor((demo.daysOfData - i) / 7), demo.weeklyRates.length - 1);
+      const completionRate = demo.weeklyRates[weekIdx];
+
+      // find exercises from the matching plan week
+      const planWeek = plan.weeks[weekIdx % plan.weeks.length];
+      const dayData = planWeek?.days.find((d) => d.day === dayName);
       const exercises = dayData?.exercises || [];
 
-      // Decide if this day has a log (skip some random days for realism)
-      if (Math.random() > 0.12) { // ~88% of days have logs
+      // skip some days early on but always log recent days for streak
+      const inStreakZone = i < streakDays;
+      const shouldLog = inStreakZone || Math.random() < 0.85;
+
+      if (shouldLog) {
         const exercisesCompleted = exercises
           .filter((ex) => ex.name !== "Rest Day")
           .map((ex) => ({
             name: ex.name,
-            completed: Math.random() < demo.completionRate,
+            completed: Math.random() < completionRate,
           }));
 
-        const calories = rand(demo.calorieRange[0], demo.calorieRange[1]);
+        // calories vary around plan target: most days close, some over/under
+        const spread = inStreakZone ? rand(-150, 150) : rand(-300, 350);
+        const calories = Math.max(1200, plan.dailyCalorieTarget + spread);
 
         await DailyLog.create({
           userId: user._id,
@@ -146,10 +162,11 @@ async function seed() {
     }
     console.log(`  Daily logs: ${logsCreated}`);
 
-    // 4. Create weekly check-ins (weight trend)
-    const weeksOfData = Math.ceil(demo.daysOfData / 7);
-    for (let w = 0; w < demo.weightTrend.length && w < weeksOfData; w++) {
-      const checkInDate = new Date(daysAgo(demo.daysOfData - w * 7));
+    // 4. Create weekly check-ins — one per week at day 0, 7, 14, 21, 28
+    for (let w = 0; w < demo.weightTrend.length; w++) {
+      const dayOffset = demo.daysOfData - (w * 7);
+      if (dayOffset < 0) break;
+      const checkInDate = new Date(daysAgo(dayOffset));
       await WeeklyCheckIn.create({
         userId: user._id,
         planId: plan._id,
