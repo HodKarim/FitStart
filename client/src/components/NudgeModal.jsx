@@ -140,7 +140,7 @@ function NudgeModal({ isOpen, onClose, partnerName, onNudgeSent }) {
             disabled={!selected || sending}
             className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
               selected
-                ? `bg-gradient-to-r ${selectedReaction.color} text-white shadow-lg hover:shadow-xl hover:scale-[1.01] active:scale-[0.99]`
+                ? `bg-gradient-to-r from-gold-500 to-gold-600 text-primary-900 shadow-lg hover:shadow-xl hover:scale-[1.01] active:scale-[0.99]`
                 : "bg-gray-100 text-gray-400 cursor-not-allowed"
             }`}
           >

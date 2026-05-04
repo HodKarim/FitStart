@@ -7,14 +7,22 @@ REACTIONS.forEach((r) => {
 });
 
 function timeAgo(dateStr) {
-  const diff = Date.now() - new Date(dateStr).getTime();
+  const d = new Date(dateStr);
+  const now = new Date();
+  const diff = now - d;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
+
+  if (days === 0) {
+    if (mins < 1) return "just now";
+    if (mins < 60) return `${mins}m ago`;
+    return `${hrs}h ago`;
+  }
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function NudgeHistory({ nudges, type = "received" }) {
@@ -30,7 +38,7 @@ function NudgeHistory({ nudges, type = "received" }) {
 
   return (
     <div className="space-y-2">
-      {nudges.slice(0, 8).map((nudge) => {
+      {nudges.slice(0, 12).map((nudge) => {
         const r = reactionMap[nudge.reaction] || { emoji: "💬", label: nudge.reaction, bg: "bg-gray-50", text: "text-gray-600", border: "border-gray-200" };
         const personName = type === "received"
           ? nudge.senderId?.name || "Partner"

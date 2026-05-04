@@ -16,6 +16,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Legend,
+  ReferenceLine,
 } from "recharts";
 
 const CustomTooltip = ({ active, payload, label }) => {
@@ -30,6 +31,38 @@ const CustomTooltip = ({ active, payload, label }) => {
   );
 };
 
+function HeatMapGrid({ streakData }) {
+  const weeks = [];
+  const days = [...streakData].sort((a, b) => new Date(a.date) - new Date(b.date));
+  let week = [];
+  days.forEach((day) => {
+    week.push(day);
+    if (week.length === 7) {
+      weeks.push(week);
+      week = [];
+    }
+  });
+  if (week.length) weeks.push(week);
+
+  return (
+    <div className="flex gap-1">
+      {weeks.map((wk, wi) => (
+        <div key={wi} className="flex flex-col gap-1">
+          {wk.map((day) => (
+            <div
+              key={day.date}
+              title={`${day.date}: ${day.completed ? "Completed" : "Not completed"}`}
+              className={`w-7 h-7 rounded-sm transition-all duration-150 ${
+                day.completed ? "bg-primary-500 shadow-sm" : "bg-gray-100"
+              }`}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const PIE_COLORS = ["#0055A2", "#E5A823", "#004a8c", "#c9921d", "#2677c7", "#f0c04a", "#003d73", "#faeabb", "#80b3e6", "#f5d47a"];
 
 function Stats() {
@@ -38,30 +71,51 @@ function Stats() {
   const [streakData, setStreakData] = useState([]);
   const [weeklyData, setWeeklyData] = useState([]);
   const [muscleData, setMuscleData] = useState([]);
+  const [overview, setOverview] = useState(null);
+  const [partnerStats, setPartnerStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState("progress");
 
   useEffect(() => {
     fetchStats();
   }, []);
 
+  // auto-refresh when tab comes back into focus
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchStats();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
   const fetchStats = async () => {
+    setRefreshing(true);
     try {
-      const [weightRes, calorieRes, streakRes, weeklyRes, muscleRes] = await Promise.all([
+      const [weightRes, calorieRes, streakRes, weeklyRes, muscleRes, overviewRes, partnerRes] = await Promise.all([
         api.get("/stats/weight").catch(() => ({ data: [] })),
         api.get("/stats/calories").catch(() => ({ data: [] })),
         api.get("/stats/streaks").catch(() => ({ data: [] })),
         api.get("/stats/weekly-summary").catch(() => ({ data: [] })),
         api.get("/stats/muscles").catch(() => ({ data: [] })),
+        api.get("/stats/overview").catch(() => null),
+        api.get("/partners/stats").catch(() => null),
       ]);
       setWeightData(weightRes.data);
       setCalorieData(calorieRes.data);
       setStreakData(streakRes.data);
       setWeeklyData(weeklyRes.data);
       setMuscleData(muscleRes.data);
+      if (overviewRes) setOverview(overviewRes.data);
+      if (partnerRes) setPartnerStats(partnerRes.data);
     } catch (err) {
       console.error("Stats fetch error:", err);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -92,13 +146,93 @@ function Stats() {
           <h1 className="text-3xl font-bold text-gray-900">Your Stats</h1>
           <p className="text-gray-500 mt-1">Track your progress over time</p>
         </div>
-        <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500">
-          <div className="w-3 h-3 rounded-full bg-primary-500"></div>
-          <span>SJSU Blue</span>
-          <div className="w-3 h-3 rounded-full bg-gold-500 ml-2"></div>
-          <span>Spartan Gold</span>
-        </div>
+        <button
+          onClick={fetchStats}
+          disabled={refreshing}
+          className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-all shadow-sm"
+          title="Refresh stats"
+        >
+          <svg className={`w-4 h-4 text-gray-500 ${refreshing ? "animate-spin" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
       </div>
+
+      {/* Tab Navigation */}
+      <div className="flex items-center gap-1 mb-6 border-b border-gray-200">
+        <button
+          onClick={() => setActiveTab("progress")}
+          className={`px-4 py-3 text-sm font-semibold transition-all border-b-2 ${
+            activeTab === "progress"
+              ? "border-gold-500 text-primary-700"
+              : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          My Progress
+        </button>
+        <button
+          onClick={() => setActiveTab("partner")}
+          className={`px-4 py-3 text-sm font-semibold transition-all border-b-2 ${
+            activeTab === "partner"
+              ? "border-gold-500 text-primary-700"
+              : "border-transparent text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          Partner Insights
+        </button>
+      </div>
+
+      {activeTab === "progress" ? (
+      <>
+        {/* Summary Cards */}
+        {overview && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="card p-5 border-l-4 border-l-gold-500">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gold-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" /></svg>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Streak</p>
+                  <p className="text-2xl font-bold text-gray-900">{overview.streak}<span className="text-sm font-medium text-gray-400 ml-1">days</span></p>
+                </div>
+              </div>
+            </div>
+            <div className="card p-5 border-l-4 border-l-primary-500">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Weight</p>
+                  <p className="text-2xl font-bold text-gray-900">{overview.currentWeight}<span className="text-sm font-medium text-gray-400 ml-1">lbs</span></p>
+                </div>
+              </div>
+            </div>
+            <div className="card p-5 border-l-4 border-l-primary-300">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Goal</p>
+                  <p className="text-2xl font-bold text-gray-900">{overview.goalWeight}<span className="text-sm font-medium text-gray-400 ml-1">lbs</span></p>
+                </div>
+              </div>
+            </div>
+            <div className="card p-5 border-l-4 border-l-green-500">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</p>
+                  <p className="text-2xl font-bold text-green-600">{overview.progressPercent}<span className="text-sm font-medium text-gray-400 ml-1">%</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Weight Trend */}
@@ -119,6 +253,7 @@ function Stats() {
                 <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
                 <YAxis domain={["auto", "auto"]} tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
+                {overview?.goalWeight && <ReferenceLine y={overview.goalWeight} stroke="#E5A823" strokeDasharray="5 5" label={{ value: "Goal", fill: "#E5A823", fontSize: 11, position: "right" }} />}
                 <Line type="monotone" dataKey="weight" stroke="#0055A2" strokeWidth={2.5} dot={{ fill: "#0055A2", r: 4, strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, fill: "#E5A823" }} />
               </LineChart>
             </ResponsiveContainer>
@@ -145,6 +280,7 @@ function Stats() {
                 <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
+                {overview?.dailyCalorieTarget && <ReferenceLine y={overview.dailyCalorieTarget} stroke="#0055A2" strokeDasharray="5 5" label={{ value: "Target", fill: "#0055A2", fontSize: 11, position: "right" }} />}
                 <Bar dataKey="calories" fill="#E5A823" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -156,8 +292,8 @@ function Stats() {
         {/* Weekly Performance */}
         <div className="card p-6">
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center">
-              <svg className="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
             </div>
             <div>
               <h2 className="text-lg font-bold text-gray-900">Weekly Performance</h2>
@@ -228,29 +364,23 @@ function Stats() {
           </div>
           {streakData.length > 0 ? (
             <div>
-              <div className="flex flex-wrap gap-1.5">
-                {streakData.map((day) => (
-                  <div
-                    key={day.date}
-                    title={`${day.date}: ${day.completed ? "Active" : "Inactive"}`}
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-semibold transition-all duration-150 cursor-default ${
-                      day.completed
-                        ? "bg-primary-500 text-white shadow-sm"
-                        : "bg-gray-100 text-gray-400 hover:bg-gray-200"
-                    }`}
-                  >
-                    {new Date(day.date).getDate()}
-                  </div>
-                ))}
-              </div>
+              <HeatMapGrid streakData={streakData} />
               <div className="flex items-center gap-4 mt-4 text-xs text-gray-500">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded bg-gray-100"></div>
+                  <div className="w-3 h-3 rounded-sm bg-gray-100"></div>
                   <span>Inactive</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded bg-primary-500"></div>
-                  <span>Active</span>
+                  <div className="w-3 h-3 rounded-sm bg-primary-300"></div>
+                  <span>Partial</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-sm bg-primary-500"></div>
+                  <span>Completed</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-sm bg-gold-500"></div>
+                  <span>Streak</span>
                 </div>
               </div>
             </div>
@@ -258,7 +388,184 @@ function Stats() {
             <EmptyState icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" title="No activity data yet" subtitle="Complete exercises to build your streak!" />
           )}
         </div>
+
+        {/* Calorie vs Target */}
+        <div className="lg:col-span-2 card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-gold-50 flex items-center justify-center">
+              <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Calories vs Target</h2>
+              <p className="text-xs text-gray-500">See how your intake compares to your daily goal</p>
+            </div>
+          </div>
+          {calorieData.length > 0 && overview?.dailyCalorieTarget ? (
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={calorieData}>
+                <defs>
+                  <linearGradient id="gradCalories" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#E5A823" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#E5A823" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} tickFormatter={(d) => d.slice(5)} />
+                <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} axisLine={false} tickLine={false} />
+                <Tooltip content={<CustomTooltip />} />
+                <ReferenceLine y={overview.dailyCalorieTarget} stroke="#0055A2" strokeDasharray="5 5" label={{ value: "Target", fill: "#0055A2", fontSize: 11, position: "right" }} />
+                <Area type="monotone" dataKey="calories" stroke="#E5A823" strokeWidth={2} fill="url(#gradCalories)" name="Calories" />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : (
+            <EmptyState icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" title="No calorie data yet" subtitle="Start logging your meals on the Dashboard to see your intake vs target" />
+          )}
+        </div>
       </div>
+      </>
+      ) : (
+      <div className="space-y-6">
+        {!partnerStats?.hasPartner ? (
+          <div className="card p-12 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <h2 className="text-lg font-bold text-gray-900 mb-2">No Partner Yet</h2>
+            <p className="text-gray-500 text-sm max-w-md mx-auto mb-4">Get an accountability partner to unlock insights about their progress and know when to send nudges.</p>
+            <button
+              onClick={() => window.location.href = "/dashboard"}
+              className="btn-primary px-6 py-2.5 text-sm"
+            >
+              Find a Partner
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Partner Info + Suggestion */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="card p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg">
+                    <span className="text-primary-900 font-bold text-lg">{partnerStats.partner?.name?.charAt(0)?.toUpperCase() || "P"}</span>
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-900">{partnerStats.partner?.name || "Partner"}</p>
+                    <p className="text-xs text-gray-500">Your accountability partner</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-primary-50 rounded-xl p-3 text-center">
+                    <p className="text-2xl font-bold text-primary-700">{partnerStats.partner?.streak || 0}</p>
+                    <p className="text-[11px] text-primary-500 font-medium uppercase tracking-wider">Day Streak</p>
+                  </div>
+                  <div className="bg-gold-50 rounded-xl p-3 text-center">
+                    <p className="text-2xl font-bold text-gold-700">{partnerStats.partner?.daysLogged || 0}/7</p>
+                    <p className="text-[11px] text-gold-600 font-medium uppercase tracking-wider">This Week</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Nudge Suggestion */}
+              <div className="lg:col-span-2 card p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center">
+                    <svg className="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-gray-900">Nudge Suggestions</h2>
+                    <p className="text-xs text-gray-500">Based on your partner&apos;s recent activity</p>
+                  </div>
+                </div>
+                {partnerStats.partner?.daysLogged === 0 ? (
+                  <div className="bg-red-50 border border-red-100 rounded-xl p-4 flex items-center gap-3">
+                    <span className="text-xl">⚠️</span>
+                    <div>
+                      <p className="text-sm font-semibold text-red-700">Your partner hasn&apos;t logged in a while</p>
+                      <p className="text-xs text-red-500">Send them a nudge to get them back on track!</p>
+                    </div>
+                  </div>
+                ) : partnerStats.partner?.streak >= 3 ? (
+                  <div className="bg-green-50 border border-green-100 rounded-xl p-4 flex items-center gap-3">
+                    <span className="text-xl">🔥</span>
+                    <div>
+                      <p className="text-sm font-semibold text-green-700">Your partner is on a {partnerStats.partner.streak}-day streak!</p>
+                      <p className="text-xs text-green-500">Send them encouragement to keep it going.</p>
+                    </div>
+                  </div>
+                ) : partnerStats.partner?.daysLogged >= 1 ? (
+                  <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-center gap-3">
+                    <span className="text-xl">💪</span>
+                    <div>
+                      <p className="text-sm font-semibold text-blue-700">Your partner logged activity this week</p>
+                      <p className="text-xs text-blue-500">Keep the momentum going with a motivational nudge.</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-gray-50 border border-gray-100 rounded-xl p-4 flex items-center gap-3">
+                    <span className="text-xl">📊</span>
+                    <div>
+                      <p className="text-sm font-semibold text-gray-700">Not much activity from your partner recently</p>
+                      <p className="text-xs text-gray-500">A friendly nudge might be just what they need.</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Weekly Activity */}
+            <div className="card p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Partner&apos;s Weekly Activity</h2>
+                  <p className="text-xs text-gray-500">Which days they logged workouts this week</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {partnerStats.partner?.weekActivity?.map((active, i) => {
+                  const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+                  return (
+                    <div key={i} className="flex flex-col items-center gap-1.5">
+                      <div className={`w-10 h-10 rounded-lg transition-all ${active ? "bg-primary-500 shadow-sm" : "bg-gray-100"}`} />
+                      <span className="text-[10px] text-gray-500 font-medium">{dayNames[i]}</span>
+                    </div>
+                  );
+                }) || (
+                  <p className="text-sm text-gray-400">No activity data available</p>
+                )}
+              </div>
+            </div>
+
+            {/* Nudge Summary */}
+            <div className="card p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-9 h-9 rounded-xl bg-gold-50 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Nudge History</h2>
+                  <p className="text-xs text-gray-500">Your nudge exchanges with your partner</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-primary-50 rounded-xl p-4 text-center">
+                  <p className="text-3xl font-bold text-primary-700">{partnerStats.nudgeStats?.sent || 0}</p>
+                  <p className="text-xs text-primary-500 font-medium mt-1">Sent</p>
+                </div>
+                <div className="bg-gold-50 rounded-xl p-4 text-center">
+                  <p className="text-3xl font-bold text-gold-700">{partnerStats.nudgeStats?.received || 0}</p>
+                  <p className="text-xs text-gold-600 font-medium mt-1">Received</p>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+      )}
     </div>
   );
 }

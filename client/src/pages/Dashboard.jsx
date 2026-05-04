@@ -21,6 +21,7 @@ function Dashboard() {
   const [calorieHistory, setCalorieHistory] = useState([]);
   const [muscleData, setMuscleData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const [selectedPlanDayIndex, setSelectedPlanDayIndex] = useState(0);
 
@@ -36,7 +37,19 @@ function Dashboard() {
     fetchAll();
   }, [user]);
 
+  // auto-refresh when tab comes back into focus
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchAll();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
   const fetchAll = async () => {
+    setRefreshing(true);
     try {
       const [planRes, logRes, overviewRes, calRes, muscleRes] = await Promise.all([
         api.get("/plan/current").catch(() => null),
@@ -54,6 +67,7 @@ function Dashboard() {
       console.error("Dashboard fetch error:", err);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -176,14 +190,20 @@ const exerciseProgress =
           <div className="hidden sm:flex items-center gap-2 bg-primary-50 border border-primary-100 rounded-full px-4 py-2">
             <div className="w-2 h-2 rounded-full bg-gold-500 animate-pulse"></div>
             <span className="text-sm font-medium text-primary-700">
-        {plan.planName} • Week {(selectedPlanDay?.weekIndex ?? 0) + 1}
+        {plan.planName} &bull; Week {(selectedPlanDay?.weekIndex ?? 0) + 1}
       </span></div>
         )}
+        <button
+          onClick={() => fetchAll()}
+          disabled={refreshing}
+          className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-all shadow-sm ml-2"
+          title="Refresh"
+        >
+          <svg className={`w-4 h-4 text-gray-500 ${refreshing ? "animate-spin" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
       </div>
-
-      
-
-      
 
       {/* Overview Cards */}
       {overview && (
@@ -414,10 +434,8 @@ const exerciseProgress =
       </div>
 
       {/* Accountability Partner */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-        <div className="lg:col-span-1">
-          <AccountabilityPartnerCard />
-        </div>
+      <div className="mt-6">
+        <AccountabilityPartnerCard />
       </div>
 
       {/* Bottom Visualization Row */}

@@ -33,7 +33,7 @@ function Login() {
           <div className="absolute bottom-20 right-10 w-96 h-96 bg-primary-400 rounded-full blur-3xl"></div>
         </div>
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-16">
+          <div className="flex items-center gap-3 mb-10">
             <div className="w-10 h-10 bg-gold-500 rounded-xl flex items-center justify-center">
               <svg className="w-6 h-6 text-primary-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -43,20 +43,48 @@ function Login() {
               Fit<span className="text-gold-400">Start</span>
             </span>
           </div>
-          <h1 className="text-5xl font-bold text-white leading-tight mb-6">
+          <h1 className="text-5xl font-bold text-white leading-tight mb-4">
             Your fitness<br />journey starts<br /><span className="text-gold-400">here.</span>
           </h1>
-          <p className="text-primary-200 text-lg max-w-md leading-relaxed">
+          <p className="text-primary-200 text-lg max-w-md leading-relaxed mb-8">
             Personalized workout plans, daily tracking, and progress visualization — built for SJSU Spartans.
           </p>
-        </div>
-        <div className="relative z-10 flex items-center gap-6">
-          <div className="flex -space-x-2">
-            {["bg-gold-400", "bg-primary-300", "bg-gold-500", "bg-primary-200"].map((c, i) => (
-              <div key={i} className={`w-9 h-9 rounded-full ${c} border-2 border-primary-800`}></div>
+
+          {/* Feature highlights */}
+          <div className="space-y-3 mb-8">
+            {[
+              { icon: "M13 7h8m0 0v8m0-8l-8 8-4-4-6 6", title: "Personalized Plans", desc: "4-week programs tailored to your goals and fitness level" },
+              { icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z", title: "Smart Tracking", desc: "Log workouts, calories, and watch your progress in real-time" },
+              { icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z", title: "Accountability Partners", desc: "Get paired with a Spartan to keep you on track" },
+            ].map((f) => (
+              <div key={f.title} className="flex items-start gap-3 bg-white/10 backdrop-blur rounded-xl p-3">
+                <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <svg className="w-4 h-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d={f.icon} />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-white font-semibold text-sm">{f.title}</p>
+                  <p className="text-primary-200 text-xs leading-relaxed">{f.desc}</p>
+                </div>
+              </div>
             ))}
           </div>
-          <p className="text-primary-200 text-sm">Join fellow Spartans on their fitness journey</p>
+        </div>
+
+        {/* Fellow Spartans */}
+        <div className="relative z-10">
+          <div className="flex items-center gap-4">
+            <div className="flex -space-x-3">
+              {["https://i.pravatar.cc/80?img=1", "https://i.pravatar.cc/80?img=5", "https://i.pravatar.cc/80?img=8", "https://i.pravatar.cc/80?img=12", "https://i.pravatar.cc/80?img=15", "https://i.pravatar.cc/80?img=20"].map((src, i) => (
+                <img key={i} src={src} alt="" className="w-10 h-10 rounded-full border-2 border-primary-800 object-cover" loading="lazy" />
+              ))}
+            </div>
+            <div>
+              <p className="text-gold-400 font-bold text-sm">500+ Spartans</p>
+              <p className="text-primary-200 text-xs">Join your fellow Spartans on their fitness journey</p>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -1,12 +1,48 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+
+function getGoalWeightOptions(currentWeight, fitnessGoal) {
+  const w = Number(currentWeight);
+  if (!w || w < 80) return [];
+
+  switch (fitnessGoal) {
+    case "lose_weight":
+      return [
+        { value: w - 2, label: `-2 lbs (${w - 2} lbs)`, desc: "Light cut", color: "bg-blue-50 border-blue-200" },
+        { value: w - 4, label: `-4 lbs (${w - 4} lbs)`, desc: "Steady progress", color: "bg-primary-50 border-primary-200" },
+        { value: w - 6, label: `-6 lbs (${w - 6} lbs)`, desc: "Moderate loss", color: "bg-primary-50 border-primary-300" },
+        { value: w - 8, label: `-8 lbs (${w - 8} lbs)`, desc: "Aggressive but doable", color: "bg-gold-50 border-gold-300" },
+        { value: w - 10, label: `-10 lbs (${w - 10} lbs)`, desc: "Maximum push", color: "bg-gold-50 border-gold-400" },
+      ].filter((opt) => opt.value >= 80);
+
+    case "build_muscle":
+      return [
+        { value: w + 1, label: `+1 lb (${w + 1} lbs)`, desc: "Lean gains", color: "bg-blue-50 border-blue-200" },
+        { value: w + 2, label: `+2 lbs (${w + 2} lbs)`, desc: "Steady build", color: "bg-primary-50 border-primary-200" },
+        { value: w + 3, label: `+3 lbs (${w + 3} lbs)`, desc: "Solid progress", color: "bg-primary-50 border-primary-300" },
+        { value: w + 4, label: `+4 lbs (${w + 4} lbs)`, desc: "Ambitious bulk", color: "bg-gold-50 border-gold-300" },
+        { value: w + 5, label: `+5 lbs (${w + 5} lbs)`, desc: "Maximum growth", color: "bg-gold-50 border-gold-400" },
+      ].filter((opt) => opt.value <= 500);
+
+    case "general_fitness":
+    default:
+      return [
+        { value: w - 3, label: `-3 lbs (${w - 3} lbs)`, desc: "Slight cut", color: "bg-blue-50 border-blue-200" },
+        { value: w - 1, label: `-1 lb (${w - 1} lbs)`, desc: "Trim down", color: "bg-primary-50 border-primary-200" },
+        { value: w, label: `Maintain (${w} lbs)`, desc: "Stay where you are", color: "bg-gray-50 border-gray-200" },
+        { value: w + 1, label: `+1 lb (${w + 1} lbs)`, desc: "Slight bulk", color: "bg-primary-50 border-primary-300" },
+        { value: w + 3, label: `+3 lbs (${w + 3} lbs)`, desc: "Build up", color: "bg-gold-50 border-gold-300" },
+      ];
+  }
+}
 
 function Onboarding() {
   const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     height: "",
@@ -16,13 +52,45 @@ function Onboarding() {
     fitnessGoal: "general_fitness",
   });
 
+  const goalOptions = useMemo(
+    () => getGoalWeightOptions(form.weight, form.fitnessGoal),
+    [form.weight, form.fitnessGoal]
+  );
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    // clear field error when user types
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const validate = () => {
+    const errors = {};
+    const h = Number(form.height);
+    const w = Number(form.weight);
+
+    if (!form.height || h < 48 || h > 96) {
+      errors.height = "Height must be between 48 and 96 inches";
+    }
+    if (!form.weight || w < 80 || w > 500) {
+      errors.weight = "Weight must be between 80 and 500 lbs";
+    }
+    if (!form.goalWeight) {
+      errors.goalWeight = "Please select a goal weight";
+    }
+    return errors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
     setLoading(true);
     try {
       await api.put("/users/profile", {
@@ -91,10 +159,10 @@ function Onboarding() {
 
       {/* Form */}
       <div className="max-w-lg mx-auto px-4 -mt-2 pb-12">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-8 space-y-6 border border-gray-100">
+        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-8 space-y-5 border border-gray-100">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Tell us about yourself</h2>
-            <p className="text-gray-500 text-sm mt-1">We'll use this to build your personalized plan</p>
+            <p className="text-gray-500 text-sm mt-1">We&apos;ll use this to build your personalized plan</p>
           </div>
 
           {error && (
@@ -104,22 +172,21 @@ function Onboarding() {
             </div>
           )}
 
+          {/* Height */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">Height (inches)</label>
-              <input type="number" name="height" value={form.height} onChange={handleChange} required min="36" max="96" className="input-field" placeholder="68" />
+              <input type="number" name="height" value={form.height} onChange={handleChange} min="48" max="96" className={`input-field ${fieldErrors.height ? "border-red-300 focus:border-red-500 focus:ring-red-200" : ""}`} placeholder="68" />
+              {fieldErrors.height && <p className="text-red-500 text-xs mt-1">{fieldErrors.height}</p>}
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">Current Weight (lbs)</label>
-              <input type="number" name="weight" value={form.weight} onChange={handleChange} required min="50" max="500" className="input-field" placeholder="180" />
+              <input type="number" name="weight" value={form.weight} onChange={handleChange} min="80" max="500" className={`input-field ${fieldErrors.weight ? "border-red-300 focus:border-red-500 focus:ring-red-200" : ""}`} placeholder="180" />
+              {fieldErrors.weight && <p className="text-red-500 text-xs mt-1">{fieldErrors.weight}</p>}
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Goal Weight (lbs)</label>
-            <input type="number" name="goalWeight" value={form.goalWeight} onChange={handleChange} required min="50" max="500" className="input-field" placeholder="160" />
-          </div>
-
+          {/* Activity Level */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Activity Level</label>
             <select name="activityLevel" value={form.activityLevel} onChange={handleChange} className="input-field bg-white">
@@ -130,6 +197,7 @@ function Onboarding() {
             </select>
           </div>
 
+          {/* Fitness Goal */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Fitness Goal</label>
             <div className="grid grid-cols-3 gap-3">
@@ -141,7 +209,11 @@ function Onboarding() {
                 <button
                   key={goal.value}
                   type="button"
-                  onClick={() => setForm({ ...form, fitnessGoal: goal.value })}
+                  onClick={() => {
+                    setForm((prev) => ({ ...prev, fitnessGoal: goal.value }));
+                    // reset goal weight when goal changes
+                    setForm((prev) => ({ ...prev, fitnessGoal: goal.value, goalWeight: "" }));
+                  }}
                   className={`p-4 rounded-xl border-2 text-center transition-all duration-200 ${
                     form.fitnessGoal === goal.value
                       ? "border-primary-500 bg-primary-50 text-primary-700"
@@ -155,6 +227,64 @@ function Onboarding() {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Smart Goal Weight Selector */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm font-semibold text-gray-700">Your 4-Week Goal</label>
+              {!form.weight && <span className="text-xs text-gray-400">Enter weight first</span>}
+            </div>
+            <p className="text-gray-400 text-xs mb-2">Based on your current weight and fitness goal — these targets are realistic for a 4-week plan</p>
+
+            {form.weight && Number(form.weight) >= 80 ? (
+              <div className="space-y-2">
+                {goalOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setForm((prev) => ({ ...prev, goalWeight: String(opt.value) }));
+                      setFieldErrors((prev) => ({ ...prev, goalWeight: "" }));
+                    }}
+                    className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all duration-200 text-left ${
+                      Number(form.goalWeight) === opt.value
+                        ? "border-primary-500 bg-primary-50"
+                        : `${opt.color} hover:border-gray-300`
+                    }`}
+                  >
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                      Number(form.goalWeight) === opt.value ? "border-primary-500 bg-primary-500" : "border-gray-300"
+                    }`}>
+                      {Number(form.goalWeight) === opt.value && (
+                        <div className="w-2 h-2 rounded-full bg-white" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className={`font-semibold text-sm ${Number(form.goalWeight) === opt.value ? "text-primary-700" : "text-gray-800"}`}>
+                        {opt.label}
+                      </p>
+                      <p className="text-gray-500 text-xs">{opt.desc}</p>
+                    </div>
+                    {form.fitnessGoal === "lose_weight" && (
+                      <svg className="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                      </svg>
+                    )}
+                    {form.fitnessGoal === "build_muscle" && (
+                      <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl p-6 text-center">
+                <p className="text-gray-400 text-sm">Enter your current weight to see realistic 4-week goal options</p>
+              </div>
+            )}
+            {fieldErrors.goalWeight && <p className="text-red-500 text-xs mt-1">{fieldErrors.goalWeight}</p>}
           </div>
 
           <button type="submit" disabled={loading} className="btn-gold w-full py-3.5 text-base">

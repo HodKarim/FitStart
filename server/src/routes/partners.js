@@ -2,6 +2,7 @@ const express = require("express");
 const AccountabilityPartner = require("../models/AccountabilityPartner");
 const Nudge = require("../models/Nudge");
 const User = require("../models/User");
+const DailyLog = require("../models/DailyLog");
 const auth = require("../middleware/auth");
 const { notifyPartnerNudge } = require("../services/notificationGenerator");
 
@@ -163,6 +164,67 @@ router.delete("/leave", auth, async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     console.error("Leave partnership error:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/partners/stats — observable partner metrics (no private data)
+router.get("/stats", auth, async (req, res) => {
+  try {
+    const partnership = await AccountabilityPartner.findOne({
+      status: "active",
+      $or: [{ user1: req.userId }, { user2: req.userId }],
+    });
+
+    if (!partnership) {
+      return res.json({ hasPartner: false });
+    }
+
+    const partnerId = partnership.user1.toString() === req.userId
+      ? partnership.user2
+      : partnership.user1;
+
+    const partnerUser = await User.findById(partnerId).select("name");
+
+    // last 7 days of activity (boolean array)
+    const today = new Date().toISOString().split("T")[0];
+    const weekActivity = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split("T")[0];
+      const log = await DailyLog.findOne({ userId: partnerId, date: dateStr });
+      weekActivity.push(!!log);
+    }
+
+    // partner streak
+    let streak = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split("T")[0];
+      const log = await DailyLog.findOne({ userId: partnerId, date: dateStr });
+      if (log) streak++;
+      else if (i > 0) break;
+    }
+
+    // nudge counts
+    const sent = await Nudge.countDocuments({ senderId: req.userId, receiverId: partnerId });
+    const received = await Nudge.countDocuments({ senderId: partnerId, receiverId: req.userId });
+
+    res.json({
+      hasPartner: true,
+      partner: {
+        name: partnerUser?.name || "Partner",
+        streak,
+        weekActivity,
+        daysLogged: weekActivity.filter(Boolean).length,
+      },
+      nudgeStats: { sent, received },
+      partnershipCreatedAt: partnership.createdAt,
+    });
+  } catch (err) {
+    console.error("Partner stats error:", err);
     res.status(500).json({ error: "Server error" });
   }
 });

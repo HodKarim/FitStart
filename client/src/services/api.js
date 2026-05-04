@@ -33,6 +33,7 @@ export const partnerApi = {
   getNudges: () => api.get("/partners/nudges"),
   getSentNudges: () => api.get("/partners/nudges/sent"),
   leave: () => api.delete("/partners/leave"),
+  getStats: () => api.get("/partners/stats"),
 };
 
 // notification endpoints

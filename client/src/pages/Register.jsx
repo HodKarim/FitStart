@@ -38,7 +38,7 @@ function Register() {
           <div className="absolute bottom-10 left-10 w-64 h-64 bg-primary-300 rounded-full blur-3xl"></div>
         </div>
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-16">
+          <div className="flex items-center gap-3 mb-10">
             <div className="w-10 h-10 bg-gold-500 rounded-xl flex items-center justify-center">
               <svg className="w-6 h-6 text-primary-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -48,26 +48,57 @@ function Register() {
               Fit<span className="text-gold-400">Start</span>
             </span>
           </div>
-          <h1 className="text-5xl font-bold text-white leading-tight mb-6">
+          <h1 className="text-5xl font-bold text-white leading-tight mb-4">
             Build your<br />best self,<br /><span className="text-gold-400">Spartan.</span>
           </h1>
-          <p className="text-primary-200 text-lg max-w-md leading-relaxed">
+          <p className="text-primary-200 text-lg max-w-md leading-relaxed mb-6">
             Create an account and get a personalized fitness plan in under 2 minutes.
           </p>
-        </div>
 
-        <div className="relative z-10">
-          <div className="grid grid-cols-3 gap-4">
+          {/* Stats row */}
+          <div className="grid grid-cols-3 gap-4 mb-8">
             {[
-              { val: "4 wk", label: "Custom Plans" },
+              { val: "4 Week", label: "Custom Plans" },
               { val: "24/7", label: "Progress Tracking" },
-              { val: "100%", label: "Free to Use" },
+              { val: "100%", label: "Free for Spartans" },
             ].map((s) => (
-              <div key={s.label} className="text-center">
-                <p className="text-2xl font-bold text-gold-400">{s.val}</p>
-                <p className="text-primary-200 text-xs mt-1">{s.label}</p>
+              <div key={s.label} className="bg-white/10 backdrop-blur rounded-xl p-3 text-center">
+                <p className="text-xl font-bold text-gold-400">{s.val}</p>
+                <p className="text-primary-200 text-[11px] mt-1">{s.label}</p>
               </div>
             ))}
+          </div>
+
+          {/* Testimonial */}
+          <div className="bg-white/10 backdrop-blur rounded-xl p-5 mb-8 max-w-md">
+            <svg className="w-6 h-6 text-gold-400 mb-2 opacity-60" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+            </svg>
+            <p className="text-white/90 text-sm italic leading-relaxed mb-3">
+              &ldquo;FitStart helped me stay consistent with my workouts. The accountability partner feature is a game-changer!&rdquo;
+            </p>
+            <div className="flex items-center gap-2">
+              <img src="https://i.pravatar.cc/80?img=33" alt="" className="w-7 h-7 rounded-full object-cover" loading="lazy" />
+              <div>
+                <p className="text-white text-xs font-semibold">Alex M.</p>
+                <p className="text-primary-200 text-[10px]">Computer Science, Class of 2026</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Fellow Spartans */}
+        <div className="relative z-10">
+          <div className="flex items-center gap-4">
+            <div className="flex -space-x-3">
+              {["https://i.pravatar.cc/80?img=3", "https://i.pravatar.cc/80?img=9", "https://i.pravatar.cc/80?img=11", "https://i.pravatar.cc/80?img=16", "https://i.pravatar.cc/80?img=22", "https://i.pravatar.cc/80?img=25"].map((src, i) => (
+                <img key={i} src={src} alt="" className="w-10 h-10 rounded-full border-2 border-primary-800 object-cover" loading="lazy" />
+              ))}
+            </div>
+            <div>
+              <p className="text-gold-400 font-bold text-sm">500+ Spartans</p>
+              <p className="text-primary-200 text-xs">Join your fellow Spartans on their fitness journey</p>
+            </div>
           </div>
         </div>
       </div>
