@@ -183,6 +183,16 @@ function MuscleExplorer() {
     ? exercises.filter((ex) => ex.muscleGroups?.includes(selectedMuscle))
     : [];
 
+  const exerciseTargetsSelectedMuscle = (exercise) => {
+    if (!selectedMuscle) return false;
+
+    const exerciseMuscles = normalizeMuscleGroupsForModel(
+      exercise.muscleGroups || []
+    );
+
+    return exerciseMuscles.includes(selectedMuscle);
+  };
+
   return (
   
     
@@ -210,7 +220,7 @@ function MuscleExplorer() {
             </button>
           </div>
 
-          <div className="h-[600px] bg-gradient-to-b from-slate-50 to-slate-100">
+          <div className="h-[750px] bg-gradient-to-b from-slate-50 to-slate-100">
             <Canvas camera={{ position: [0, 1.2, 3.2], fov: 35 }} shadows>
               <ambientLight intensity={0.9} />
               <directionalLight position={[5, 5, 5]} intensity={1.2} castShadow />
@@ -262,7 +272,8 @@ function MuscleExplorer() {
               setSelectedMuscle(null);
             }}
             className={`w-full text-left border rounded-xl p-3 transition ${
-              selectedExercise?.name === exercise.name
+              selectedExercise?.name === exercise.name ||
+              exerciseTargetsSelectedMuscle(exercise)
                 ? "border-primary-400 bg-primary-50"
                 : "border-gray-100 bg-gray-50 hover:border-primary-200"
             }`}

@@ -59,16 +59,23 @@ export function isInteractiveMesh(meshName) {
 
 export const PLAN_MUSCLE_TO_MODEL_GROUPS = {
   cardio: [],
-  full_body: [
-    "chest",
-    "lats",
-    "shoulders",
-    "core",
-    "quadriceps",
-    "hamstrings",
-    "glutes",
-    "calves",
-  ],
+full_body: [
+  "chest",
+  "lats",
+  "shoulders",
+  "core",
+  "quadriceps",
+  "hamstrings",
+  "glutes",
+  "calves",
+  "biceps",
+  "triceps",
+  "forearms",
+  "serratus",
+  "obliques",
+  "brachialis",
+  "trapezius",
+],
 
   legs: ["quadriceps", "hamstrings", "glutes", "calves"],
   quads: ["quadriceps"],
