@@ -67,20 +67,6 @@ const DEMO_USERS = [
     calorieRange: [1800, 2300],
     completionRate: 0.7,
   },
-  {
-    email: "demo4@gmail.com",
-    password: "123456",
-    name: "Demo User 4",
-    height: 72,
-    weight: 190,
-    goalWeight: 185,
-    activityLevel: "moderate",
-    fitnessGoal: "lose_weight",
-    daysOfData: 10,
-    weightTrend: [190, 188],
-    calorieRange: [1700, 2200],
-    completionRate: 0.65,
-  },
 ];
 
 async function seed() {
@@ -309,11 +295,9 @@ async function seed() {
   console.log("  1. demo1@gmail.com  / 123456  (Weight Loss — 28 days, paired with Demo User 2)");
   console.log("  2. demo2@gmail.com  / 123456  (Muscle Building — 21 days, paired with Demo User 1)");
   console.log("  3. demo3@gmail.com  / 123456  (General Fitness — 14 days, waiting for partner)");
-  console.log("  4. demo4@gmail.com  / 123456  (Weight Loss — 10 days, NO partner — use for animation test)");
   console.log("\nPartnership flows to test:");
   console.log("  • Demo 1/2: active pair with sent+received nudges (all 10 reaction types)");
-  console.log("  • Demo 3: pending state (waiting for accountability partner)");
-  console.log("  • Demo 4: no partner — click 'Find My Partner' to see radar + celebration animation");
+  console.log("  • Demo 3: pending state — register a new user and click 'Find My Partner' to match with Demo 3");
 
   process.exit(0);
 }
