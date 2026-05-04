@@ -5,6 +5,7 @@ export const NON_INTERACTIVE_MESHES = new Set([
 export const MESH_TO_GROUP = {
   biceps: "biceps",
   brachialis_: "brachialis",
+  brachialis: "brachialis",
   calves: "calves",
 
   deltoidfront: "shoulders",
@@ -54,4 +55,53 @@ export function getGroupName(meshName) {
 export function isInteractiveMesh(meshName) {
   if (!meshName) return false;
   return !NON_INTERACTIVE_MESHES.has(meshName.toLowerCase());
+}
+
+export const PLAN_MUSCLE_TO_MODEL_GROUPS = {
+  cardio: [],
+  full_body: [
+    "chest",
+    "lats",
+    "shoulders",
+    "core",
+    "quadriceps",
+    "hamstrings",
+    "glutes",
+    "calves",
+  ],
+
+  legs: ["quadriceps", "hamstrings", "glutes", "calves"],
+  quads: ["quadriceps"],
+  quadriceps: ["quadriceps"],
+
+  core: ["core"],
+  abs: ["core"],
+
+  back: ["lats", "trapezius"],
+
+  glutes: ["glutes"],
+  hamstrings: ["hamstrings"],
+  calves: ["calves"],
+  chest: ["chest"],
+  shoulders: ["shoulders"],
+  biceps: ["biceps", "brachialis"],
+  triceps: ["triceps"],
+  obliques: ["obliques"],
+  lats: ["lats"],
+  forearms: ["forearms"],
+  serratus: ["serratus"],
+  trapezius: ["trapezius"],
+
+  brachialis: ["brachialis"],
+  trapezius: ["trapezius"],
+  traps: ["trapezius"],
+};
+
+export function normalizeMuscleGroupsForModel(groups = []) {
+  const expanded = groups.flatMap((group) => {
+    const key = group?.toLowerCase?.();
+    return PLAN_MUSCLE_TO_MODEL_GROUPS[key] ?? [key];
+  });
+
+  return [...new Set(expanded)].filter(Boolean);
 }
