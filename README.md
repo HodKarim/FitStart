@@ -4,17 +4,13 @@ A fitness onboarding web app for beginners. Generates personalized workout plans
 
 **Team 8** — Aldridge Fonseca, Hodo Abdulkarim | CS 161 Spring 2026 | SJSU
 
-## Tech Stack
-
-- **Frontend:** React 18, Vite, TailwindCSS, Recharts
-- **Backend:** Node.js, Express, Mongoose
-- **Database:** MongoDB 7
-- **Infrastructure:** Docker Compose
-
 ## Quick Start
 
+The app lives in the `app/` folder. From the project root, run:
+
 ```bash
-docker-compose up --build
+cd app
+docker compose up --build
 ```
 
 - **Frontend:** http://localhost:5173
@@ -23,31 +19,24 @@ docker-compose up --build
 
 ## Useful Commands
 
-All commands run from the project root (`FitStart/`).
+All commands run from the `app/` folder.
 
-**Seed the database** (wipes everything and creates demo users):
+**Seed the database**
+
 ```bash
 docker compose exec server node src/seed.js
 ```
 
-**Restart a single container** (e.g. after backend changes):
+**Restart the backend**
+
 ```bash
 docker compose restart server
 ```
 
-**Rebuild everything from scratch:**
-```bash
-docker compose up --build
-```
+**View server logs**
 
-**View server logs:**
 ```bash
 docker compose logs -f server
-```
-
-**Open a Mongo shell:**
-```bash
-docker compose exec mongo mongosh fitstart
 ```
 
 ## Demo Accounts
@@ -58,18 +47,40 @@ Run the seed script first, then log in with any of these:
 |---|---|---|---|
 | demo1@gmail.com | 123456 | Lose Weight | Paired with Demo 2 |
 | demo2@gmail.com | 123456 | Build Muscle | Paired with Demo 1 |
-| demo3@gmail.com | 123456 | General Fitness | Pending (in queue) |
+| demo3@gmail.com | 123456 | General Fitness | Pending, waiting for a partner |
 
-To test the partner matching flow, register a new account and click "Find My Partner" — it will match with Demo 3.
+To test partner matching, register a new account and click **Find My Partner**. It will match with Demo 3.
 
 ## Project Structure
 
-```
+```text
 FitStart/
-├── client/          # React frontend (Vite)
-├── server/          # Express backend API
-├── docker-compose.yml
-├── plan.md          # Technical plan
-└── Reference/       # PRD and assignment docs
+├── app/              Run the app from here
+│   ├── client/       React frontend
+│   ├── server/       Express backend API
+│   └── docker-compose.yml
+├── docs/             Course documentation
+│   ├── diagrams/     Project diagrams
+│   ├── proposal/     PRD
+│   ├── reports/      Progress reports
+│   ├── scripts/      Demo script
+│   └── references/   Assignment docs
+├── presentations/    Presentation files
+│   ├── final-demo/
+│   └── earlier-presentations/
+├── submissions/      Final course submission
+│   └── CS161-02_Team8/
+├── archive/          Old backups and clean copy
+│   ├── old-zips/
+│   └── clean-repo-copy/
+└── README.md
 ```
+
+## Tech Stack
+
+- **Frontend:** React 18, Vite, TailwindCSS, Recharts
+- **Backend:** Node.js, Express, Mongoose
+- **Database:** MongoDB 7
+- **Auth:** JWT, bcrypt
+- **Infrastructure:** Docker Compose
 
